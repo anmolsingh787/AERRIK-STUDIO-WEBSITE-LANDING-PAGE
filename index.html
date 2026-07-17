@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AERRIK STUDIO // ARCHITECTING VIRTUAL WORLDS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Hanken+Grotesk:wght@400;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#1b1b1b",
+                    "primary-fixed-dim": "#c6c6c6",
+                    "surface-container": "#eeeeee",
+                    "outline": "#7e7576",
+                    "surface-variant": "#e2e2e2",
+                    "on-tertiary": "#ffffff",
+                    "on-surface-variant": "#4c4546",
+                    "on-secondary-fixed": "#23005c",
+                    "surface-dim": "#dadada",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed": "#6bff8f",
+                    "background": "#f9f9f9",
+                    "on-primary-fixed": "#1b1b1b",
+                    "surface": "#f9f9f9",
+                    "on-primary-container": "#848484",
+                    "secondary-container": "#8455ef",
+                    "on-secondary-container": "#fffbff",
+                    "on-tertiary-fixed-variant": "#005321",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "tertiary-container": "#002109",
+                    "on-tertiary-fixed": "#002109",
+                    "tertiary": "#000000",
+                    "secondary": "#6b38d4",
+                    "primary": "#000000",
+                    "hyper-violet": "#8B5CF6",
+                    "surface-tint": "#5e5e5e",
+                    "inverse-primary": "#c6c6c6",
+                    "outline-variant": "#cfc4c5",
+                    "surface-container-highest": "#e2e2e2",
+                    "on-primary-fixed-variant": "#474747",
+                    "inverse-surface": "#2f3131",
+                    "surface-container-lowest": "#ffffff",
+                    "ink-black": "#000000",
+                    "surface-bright": "#f9f9f9",
+                    "on-secondary-fixed-variant": "#5516be",
+                    "inverse-on-surface": "#f0f1f1",
+                    "surface-container-high": "#e8e8e8",
+                    "toxic-green": "#22C55E",
+                    "grid-line": "#F3F4F6",
+                    "primary-fixed": "#e2e2e2",
+                    "on-primary": "#ffffff",
+                    "on-surface": "#1a1c1c",
+                    "secondary-fixed": "#e9ddff",
+                    "error": "#ba1a1a",
+                    "on-error": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-background": "#1a1c1c",
+                    "tertiary-fixed-dim": "#4ae176",
+                    "on-tertiary-container": "#009844",
+                    "surface-container-low": "#f3f3f4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "base": "8px",
+                    "grid-gap": "24px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "48px"
+            },
+            "fontFamily": {
+                    "body-md": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "label-sm": ["JetBrains Mono"],
+                    "display-xl": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            cursor: crosshair;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .hard-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        
+        .hard-shadow-hover:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+
+        .hard-shadow-active:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px #000000;
+        }
+
+        .bento-card {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Scanline Overlay */
+        .scanlines::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 2;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Scroll Reveal Animation Styles */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-element {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+            .bento-card:hover {
+                transform: none;
+            }
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee {
+            animation: marquee 20s linear infinite;
+        }
+
+        .text-shadow-retro {
+            text-shadow: 4px 4px 0px rgba(0,0,0,1);
+        }
+
+        .glitch-text:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .health-bar-container {
+            height: 4px;
+            width: 100%;
+            background: #e2e2e2;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        
+        #health-inner {
+            height: 100%;
+            width: 88%;
+            background: #22C55E;
+            transition: width 0.5s ease;
+        }
+
+        /* Custom mechanical button styles */
+        .btn-mechanical {
+            transition: all 0.1s ease;
+        }
+        .btn-mechanical:active {
+            transform: translate(4px, 4px) !important;
+            box-shadow: 0px 0px 0px 0px #000000 !important;
+        }
+
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 200px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-surface text-ink-black font-body-md overflow-x-hidden">
+<div class="health-bar-container">
+<div id="health-inner"></div>
+</div>
+<!-- TopNavBar -->
+<nav class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 sticky top-0 z-50 bg-surface dark:bg-primary-container w-full border-b-2 border-ink-black">
+<div class="font-display-xl text-headline-lg-mobile tracking-tighter text-ink-black dark:text-on-primary-fixed">AERRIK STUDIO</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="font-label-sm text-label-sm text-secondary font-bold border-b-2 border-secondary pb-1" href="#">WORLD</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-ink-black transition-colors hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0" href="#">PILLARS</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-ink-black transition-colors hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0" href="#">SHOWCASE</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-ink-black transition-colors hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0" href="#">TERMINAL</a>
+</div>
+<button class="px-6 py-2 bg-ink-black text-on-primary font-label-sm text-label-sm border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all btn-mechanical">
+        TRANSMIT
+    </button>
+</nav>
+<!-- Hero Section with Canvas Shader -->
+<header class="relative min-h-[921px] flex flex-col items-center justify-center text-center px-margin-mobile md:px-margin-desktop overflow-hidden">
+<div class="absolute inset-0 w-full h-full -z-10">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%"></canvas>
+</div>
+<div class="relative z-10 max-w-5xl">
+<h1 class="font-display-xl text-[48px] md:text-[88px] leading-tight text-ink-black text-shadow-retro mb-12 uppercase tracking-tighter">
+            We Architecture <br/>
+<span class="text-hyper-violet">Virtual Worlds</span> &amp; <br/>
+            Autonomous Intellect.
+        </h1>
+<div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+<button onclick="window.location.href='studio.html'" class="group relative px-10 py-5 bg-hyper-violet text-white border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all btn-mechanical">
+<span class="font-label-sm text-headline-lg-mobile">ENTER WORLD</span>
+</button>
+<button onclick="window.location.href='cli.html'" class="group relative px-10 py-5 bg-toxic-green text-ink-black border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all btn-mechanical">
+<span class="font-label-sm text-headline-lg-mobile flex items-center gap-2">
+                    DEPLOY AGENT <span class="animate-pulse">_</span>
+</span>
+</button>
+</div>
+</div>
+<!-- Scroll Indicator -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm opacity-50 uppercase">Initialize Scroll</span>
+<span class="material-symbols-outlined animate-bounce">arrow_downward</span>
+</div>
+</header>
+<!-- Bento Grid (Pillars) -->
+<section class="py-24 px-margin-mobile md:px-margin-desktop bg-surface relative z-10">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-grid-gap">
+<!-- Pillar 1: Game Dev -->
+<div class="md:col-span-7 bento-card bg-white border-2 border-ink-black p-8 hard-shadow flex flex-col justify-between min-h-[400px] reveal-element scanlines" data-stagger="0">
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-8">
+<span class="px-3 py-1 bg-ink-black text-white font-label-sm text-label-sm">PILLAR_01 // GAME_ENGINEERING</span>
+<span class="material-symbols-outlined text-4xl">sports_esports</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg mb-4">Hyper-Scale Environments</h3>
+<p class="text-on-surface-variant max-w-md">Building persistent digital realities with Unreal Engine 5. Performance-first architecture for the next billion users.</p>
+</div>
+<div class="mt-8 grid grid-cols-3 gap-4 border-t-2 border-ink-black pt-6 relative z-10">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1">LATENCY</div>
+<div class="font-display-xl text-headline-lg-mobile">12ms</div>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1">CONCURRENCY</div>
+<div class="font-display-xl text-headline-lg-mobile">50k+</div>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1">FIDELITY</div>
+<div class="font-display-xl text-headline-lg-mobile">4K</div>
+</div>
+</div>
+</div>
+<!-- Pillar 2: AI Agents -->
+<div class="md:col-span-5 bento-card bg-primary-container border-2 border-ink-black p-8 hard-shadow flex flex-col min-h-[400px] reveal-element scanlines" data-stagger="1">
+<div class="relative z-10 h-full flex flex-col">
+<div class="flex justify-between items-start mb-6">
+<span class="px-3 py-1 bg-toxic-green text-ink-black font-label-sm text-label-sm">PILLAR_02 // AGENTIC_AI</span>
+<span class="material-symbols-outlined text-toxic-green text-4xl">memory</span>
+</div>
+<div class="flex gap-4 h-full overflow-hidden">
+<div class="bg-black rounded border border-on-primary-container p-4 font-label-sm text-label-sm text-toxic-green overflow-hidden h-full flex-1">
+<div class="mb-2 opacity-50 border-b border-on-primary-container pb-1">TERMINAL: AGENT_SYSTEM_V4.2</div>
+<div class="space-y-1" id="terminal-content">
+<div>&gt; INITIALIZING NEURAL LINKS...</div>
+<div>&gt; ANALYZING WORLD STATE [ID:882]</div>
+<div class="text-white">&gt; GOAL: MAXIMIZE PLAYER RETENTION</div>
+<div>&gt; GENERATING AUTONOMOUS RESPONSE...</div>
+<div class="animate-pulse bg-toxic-green text-black w-2 h-4 inline-block mt-2"></div>
+</div>
+</div>
+<div class="w-32 flex-shrink-0 flex items-end justify-center relative">
+<div class="absolute inset-0 bg-toxic-green/5 rounded border border-toxic-green/20"></div>
+<img alt="Pixel Character" class="relative z-10 h-full object-contain [image-rendering:pixelated]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_YWcGCz1fXAvCrN4sjYg879OB77B69fqWsZJP-nrN8hzUbM1TuDyQJJd6kIb_Gakni5_L82q3gCMKKiK0dW8SWYGojBLdj7g767ie_xFk5L9SdhnB_WpY9BSqszF7e2pHbS_tYrGMbGnYEGpBU0qDDMYH6ewHlr4WSoFZXICNSKhH6zDdTuhhYHMn06AhktATG8Oeo-UCUs-MqsLKwenrvjBHtvjXN8ckUb5svp8Nca-fcGHLX4uEe2sqQXjCTRMkKbTNleXA51o"/>
+</div>
+</div>
+<h3 class="font-headline-lg text-headline-lg text-white mt-6">Autonomous Minds</h3>
+</div>
+</div>
+<!-- Small Tiles -->
+<div class="md:col-span-4 bento-card bg-surface-container-high border-2 border-ink-black p-6 hard-shadow flex items-center justify-center text-center reveal-element scanlines" data-stagger="0">
+<div class="relative z-10">
+<span class="material-symbols-outlined text-5xl mb-4">deployed_code</span>
+<p class="font-label-sm text-label-sm uppercase font-bold">Protocol Agnostic</p>
+</div>
+</div>
+<div class="md:col-span-4 bento-card bg-secondary-container border-2 border-ink-black p-6 hard-shadow text-white flex flex-col justify-center reveal-element scanlines" data-stagger="1">
+<div class="relative z-10">
+<p class="font-display-xl text-headline-lg leading-none mb-2">99.9%</p>
+<p class="font-label-sm text-label-sm uppercase opacity-80">System Uptime Guarantee</p>
+</div>
+</div>
+<!-- Mini-Game Module -->
+<div class="md:col-span-4 bento-card bg-white border-2 border-ink-black p-4 hard-shadow flex flex-col reveal-element scanlines" data-stagger="2">
+<div class="relative z-10 h-full flex flex-col">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-sm text-[10px] font-bold tracking-widest">TRAINING MODULE // AVOID_GLITCH</span>
+<span class="font-label-sm text-[10px] font-bold text-error" id="game-score">SCORE: 000</span>
+</div>
+<div class="flex-1 relative border-2 border-ink-black bg-white overflow-hidden">
+<canvas id="game-canvas"></canvas>
+<div class="absolute inset-0 bg-white/90 flex flex-col items-center justify-center hidden z-20" id="game-overlay">
+<span class="font-headline-lg text-headline-lg text-ink-black mb-2">CRITICAL FAILURE</span>
+<button class="px-4 py-2 bg-ink-black text-white font-label-sm text-label-sm hard-shadow btn-mechanical" id="restart-btn">REBOOT_SYSTEM</button>
+</div>
+</div>
+</div>
+</div>
+    
+    <!-- New Mini-Games Row -->
+    <div class="col-span-1 md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-grid-gap w-full mt-grid-gap">
+        <!-- Car Game Module -->
+        <div class="md:col-span-6 bento-card bg-white border-2 border-ink-black p-4 hard-shadow flex flex-col min-h-[300px] reveal-element scanlines" data-stagger="3">
+            <div class="relative z-10 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-label-sm text-[10px] font-bold tracking-widest uppercase">TRAINING MODULE // RETRO_RACER</span>
+                    <span class="font-label-sm text-[10px] font-bold text-hyper-violet" id="car-game-score">DISTANCE: 0</span>
+                </div>
+                <div class="flex-1 relative border-2 border-ink-black bg-surface-container-high overflow-hidden" style="min-height: 250px;">
+                    <canvas id="car-game-canvas"></canvas>
+                    <div class="absolute inset-0 bg-white/90 flex flex-col items-center justify-center hidden z-20" id="car-game-overlay">
+                        <span class="font-headline-lg text-headline-lg text-ink-black mb-2 uppercase">WRECKED</span>
+                        <button class="px-4 py-2 bg-hyper-violet text-white font-label-sm text-label-sm hard-shadow btn-mechanical" id="car-restart-btn">RESTART_ENGINE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fighting Game Module -->
+        <div class="md:col-span-6 bento-card bg-ink-black text-white border-2 border-ink-black p-4 hard-shadow flex flex-col min-h-[300px] reveal-element scanlines" data-stagger="4">
+            <div class="relative z-10 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-label-sm text-[10px] font-bold tracking-widest text-toxic-green uppercase">COMBAT SIMULATION // GRID_BRAWLER</span>
+                    <span class="font-label-sm text-[10px] font-bold text-toxic-green" id="fight-game-score">KOs: 0</span>
+                </div>
+                <div class="flex-1 relative border-2 border-toxic-green bg-black overflow-hidden" style="min-height: 250px;">
+                    <canvas id="fight-game-canvas"></canvas>
+                    <div class="absolute inset-0 bg-black/90 border border-toxic-green flex flex-col items-center justify-center hidden z-20" id="fight-game-overlay">
+                        <span class="font-headline-lg text-headline-lg text-toxic-green mb-2 uppercase">DEFEATED</span>
+                        <button class="px-4 py-2 bg-toxic-green text-ink-black font-label-sm text-label-sm hard-shadow btn-mechanical" id="fight-restart-btn">RESPAWN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+<!-- Showcase Section: 3D Cartridge Slider -->
+<section class="py-24 bg-ink-black text-white overflow-hidden">
+<div class="px-margin-mobile md:px-margin-desktop mb-16 flex flex-col md:flex-row justify-between items-end gap-8 reveal-element">
+<div>
+<span class="font-label-sm text-label-sm text-secondary block mb-2 uppercase tracking-widest">The Vault</span>
+<h2 class="font-display-xl text-headline-lg-mobile md:text-headline-lg">LATEST DEPLOYMENTS</h2>
+</div>
+<div class="font-label-sm text-label-sm p-4 bg-white/10 border-2 border-white/20 uppercase">
+            STATUS: ACTIVE // LATENCY: 12ms // BUFFER: OK
+        </div>
+</div>
+<div class="flex gap-12 px-margin-mobile md:px-margin-desktop overflow-x-auto pb-12 snap-x hide-scrollbar">
+<!-- Cartridge 1 -->
+<div class="min-w-[320px] md:min-w-[400px] snap-center group reveal-element" data-stagger="0">
+<div class="relative bg-white border-2 border-ink-black p-2 h-[500px] transition-transform duration-500 group-hover:-translate-y-4">
+<div class="bg-gray-200 w-full h-full relative overflow-hidden">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuApm3p5wDcm1S9CVXiGwP6icLG-fyK6HvoQYie8jqZ-ah5q79MEIT8y6CrP2oNvBh6JK-AYJWO-f_4aeV7crF95HA_Z-NUfX8WGg2wfENrhKipFho_NSDA6DAQ6jL_Y9-VBIPq2z6sbwa44AnZmi9tcrazFZ7M3GX8C3WKFWk4jbQfxE8EJprX9YqLhYkFgaSIk6I-fl4rqqETKkSrjZ_9aTv-Qldpa64cKnfRw13uwJMohJQEkglSKwH-F4cVYYLIC_JlUGXI6w64"/>
+<div class="absolute inset-0 bg-gradient-to-t from-ink-black to-transparent opacity-60"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-label-sm text-label-sm bg-secondary px-2 py-1 mb-2 inline-block">PROJECT_NEON</span>
+<h4 class="font-headline-lg text-headline-lg">METROPOLIS V2</h4>
+</div>
+</div>
+<div class="absolute -right-2 top-1/2 -translate-y-1/2 h-40 w-4 bg-white border-y-2 border-r-2 border-ink-black flex flex-col gap-2 p-1">
+<div class="bg-ink-black h-full w-full"></div>
+<div class="bg-ink-black h-full w-full"></div>
+<div class="bg-ink-black h-full w-full"></div>
+</div>
+</div>
+</div>
+<!-- Cartridge 2 -->
+<div class="min-w-[320px] md:min-w-[400px] snap-center group reveal-element" data-stagger="1">
+<div class="relative bg-white border-2 border-ink-black p-2 h-[500px] transition-transform duration-500 group-hover:-translate-y-4">
+<div class="bg-gray-200 w-full h-full relative overflow-hidden">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_2DFTWDBGGIfngFE410ehZhIol6wkADORP9d1ldzjpvsAWV3wCRw1QWZnVzTa2g9XAAHbvs7FUW50Qxisys84hwEWjNGCnhFevvRoWuNmsXd7SsFMMyOKdm_WlNkPKDYObVb__kyf9G3d1AWoBwybOnU9Q2jVXrLW4cC6Mfk3NXsO1u1Z7vFYLa2YWjUtyrN3-b_LVOkID1mUAQqTOVKL8bdjUuAdMF1whsnAaswVNP1i_NK_Aj2TbOzsiKAnePV-PRP0YmUXTsA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-ink-black to-transparent opacity-60"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-label-sm text-label-sm bg-toxic-green text-ink-black px-2 py-1 mb-2 inline-block">AGENT_PROTOCOL</span>
+<h4 class="font-headline-lg text-headline-lg">CORTEX BRIDGE</h4>
+</div>
+</div>
+<div class="absolute -right-2 top-1/2 -translate-y-1/2 h-40 w-4 bg-white border-y-2 border-r-2 border-ink-black flex flex-col gap-2 p-1">
+<div class="bg-ink-black h-full w-full"></div>
+<div class="bg-ink-black h-full w-full"></div>
+<div class="bg-ink-black h-full w-full"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Marquee Tech Stack -->
+<div class="bg-surface border-y-2 border-ink-black py-4 overflow-hidden whitespace-nowrap">
+<div class="flex animate-marquee items-center">
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">api</span> UNREAL_ENGINE_5</span>
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">data_object</span> RUST_WASM</span>
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">psychology</span> PYTORCH_ML</span>
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">lan</span> GRPC_CLUSTER</span>
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">terminal</span> NVIDIA_OMNIVERSE</span>
+<!-- Repeat for seamless -->
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">api</span> UNREAL_ENGINE_5</span>
+<span class="font-label-sm text-headline-lg-mobile px-12 opacity-80 uppercase tracking-tighter flex items-center gap-4"><span class="material-symbols-outlined">data_object</span> RUST_WASM</span>
+</div>
+</div>
+<!-- Contact Section -->
+<section class="py-24 px-margin-mobile md:px-margin-desktop">
+<div class="max-w-4xl mx-auto border-2 border-ink-black bg-white hard-shadow reveal-element scanlines">
+<div class="relative z-10">
+<div class="bg-ink-black text-white px-6 py-3 flex justify-between items-center">
+<span class="font-label-sm text-label-sm">COMM_LINK: TRANSMIT_COMMAND.EXE</span>
+<div class="flex gap-2">
+<div class="w-3 h-3 bg-outline rounded-full"></div>
+<div class="w-3 h-3 bg-outline rounded-full"></div>
+<div class="w-3 h-3 bg-error rounded-full"></div>
+</div>
+</div>
+<div class="p-8 md:p-12">
+<form action="https://formsubmit.co/aerrikstudio@gmail.com" method="POST">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant">OPERATOR_IDENT</label>
+<input name="name" class="w-full bg-transparent border-b-2 border-ink-black px-0 py-2 focus:ring-0 focus:border-hyper-violet transition-colors font-label-sm text-label-sm" placeholder="NAME // ENTITY" type="text" required/>
+</div>
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant">SIGNAL_REF</label>
+<input name="email" class="w-full bg-transparent border-b-2 border-ink-black px-0 py-2 focus:ring-0 focus:border-hyper-violet transition-colors font-label-sm text-label-sm" placeholder="EMAIL@PROTOCOL.COM" type="email" required/>
+</div>
+</div>
+<div class="space-y-2 mb-12">
+<label class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant">MESSAGE_BUFFER</label>
+<textarea name="message" class="w-full bg-transparent border-b-2 border-ink-black px-0 py-2 focus:ring-0 focus:border-hyper-violet transition-colors font-label-sm text-label-sm resize-none" placeholder="INITIATE COMMAND SEQUENCE..." rows="4" required></textarea>
+</div>
+<button class="w-full group py-6 bg-toxic-green border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all active:translate-x-0 active:translate-y-0 flex items-center justify-center gap-4 btn-mechanical" type="submit">
+<span class="font-display-xl text-headline-lg-mobile text-ink-black">SEND TRANSMISSION</span>
+<span class="material-symbols-outlined text-3xl text-ink-black">send</span>
+</button>
+</form>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop py-grid-gap w-full bg-surface dark:bg-primary-container border-t-2 border-ink-black cursor-crosshair">
+<div class="flex flex-col gap-2 mb-8 md:mb-0">
+<div class="font-display-xl text-headline-lg-mobile text-ink-black glitch-text">AERRIK STUDIO</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">©2024 AERRIK STUDIO // ALL SYSTEMS NOMINAL</p>
+</div>
+<div class="flex flex-col md:flex-row gap-8 items-center">
+<div class="flex gap-6">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-hyper-violet transition-colors" href="#">MANIFESTO</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-hyper-violet transition-colors" href="#">LICENSE</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-hyper-violet transition-colors" href="#">ENCRYPTED</a>
+</div>
+<div class="flex gap-4">
+<a class="w-10 h-10 border-2 border-ink-black flex items-center justify-center hover:bg-ink-black hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span>
+</a>
+<a class="w-10 h-10 border-2 border-ink-black flex items-center justify-center hover:bg-ink-black hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined text-sm">hub</span>
+</a>
+</div>
+</div>
+</footer>
+<script>
+    // Hero Shader Implementation (from DATA:SCREEN:SCREEN_8)
+    (function() {
+        const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+        if (!canvas) return;
+
+        function syncSize() {
+            const w = canvas.clientWidth  || window.innerWidth;
+            const h = canvas.clientHeight || window.innerHeight;
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width  = w;
+                canvas.height = h;
+            }
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(syncSize).observe(canvas);
+        }
+        syncSize();
+
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (!gl) return;
+        const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+        const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 center = u_mouse / u_resolution;
+    
+    float dist = distance(uv, center);
+    float wave = sin(dist * 20.0 - u_time * 2.0) * 0.02 * (1.0 - dist);
+    uv += wave;
+    
+    vec2 grid_uv = uv * 30.0;
+    vec2 id = floor(grid_uv);
+    grid_uv = fract(grid_uv) - 0.5;
+    
+    float line = smoothstep(0.48, 0.5, max(abs(grid_uv.x), abs(grid_uv.y)));
+    
+    vec3 color = vec3(1.0);
+    vec3 gridColor = vec3(0.95, 0.95, 0.96);
+    color = mix(color, gridColor, line);
+    
+    float glow = smoothstep(0.2, 0.0, dist);
+    color = mix(color, vec3(0.545, 0.361, 0.965), glow * 0.1);
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+        function cs(type, src) {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return s;
+        }
+        const prog = gl.createProgram();
+        gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+        gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        const pos = gl.getAttribLocation(prog, 'a_position');
+        gl.enableVertexAttribArray(pos);
+        gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uRes = gl.getUniformLocation(prog, 'u_resolution');
+        const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+        let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+        window.addEventListener('mousemove', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width && rect.height) {
+                const nx = (event.clientX - rect.left) / rect.width;
+                const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+                mouse.x = nx * canvas.width;
+                mouse.y = ny * canvas.height;
+            }
+        });
+
+        function render(t) {
+            if (typeof ResizeObserver === 'undefined') syncSize();
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            if (uTime) gl.uniform1f(uTime, t * 0.001);
+            if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+            if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            requestAnimationFrame(render);
+        }
+        render(0);
+    })();
+
+    // System Health Bar Fluctuations
+    const healthInner = document.getElementById('health-inner');
+    setInterval(() => {
+        const base = 88;
+        const jitter = (Math.random() - 0.5) * 4;
+        healthInner.style.width = `${base + jitter}%`;
+    }, 2000);
+
+    // Terminal Commands Logic
+    const terminalContent = document.getElementById('terminal-content');
+    if (terminalContent) {
+        const commands = [
+            '> FETCHING AGENT_LOGS...',
+            '> SUCCESS: NEURAL SYNC COMPLETE',
+            '> WARNING: LATENCY SPIKE DETECTED',
+            '> RECALIBRATING SPATIAL GRID...',
+            '> BOOTING ENVIRONMENT_A7...'
+        ];
+        let cmdIndex = 0;
+        setInterval(() => {
+            const div = document.createElement('div');
+            div.textContent = commands[cmdIndex % commands.length];
+            terminalContent.prepend(div);
+            if(terminalContent.children.length > 8) {
+                terminalContent.lastElementChild.remove();
+            }
+            cmdIndex++;
+        }, 2500);
+    }
+
+    // Mini-Game: Avoid the Glitch
+    const gameCanvas = document.getElementById('game-canvas');
+    const gameScoreEl = document.getElementById('game-score');
+    const gameOverlay = document.getElementById('game-overlay');
+    const restartBtn = document.getElementById('restart-btn');
+    
+    if (gameCanvas) {
+        const ctx = gameCanvas.getContext('2d');
+        let gameActive = false;
+        let score = 0;
+        let playerX = 0;
+        let obstacles = [];
+        let animationId;
+        const playerSize = 16;
+        const obsWidth = 8;
+        const obsHeight = 8;
+
+        function initGame() {
+            gameCanvas.width = gameCanvas.offsetWidth;
+            gameCanvas.height = gameCanvas.offsetHeight;
+            playerX = gameCanvas.width / 2 - playerSize / 2;
+            obstacles = [];
+            score = 0;
+            gameActive = true;
+            gameOverlay.classList.add('hidden');
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            ctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+            
+            // Draw Player Mascot (Simplified 'A')
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(playerX, gameCanvas.height - playerSize - 10, playerSize, playerSize);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText('A', playerX + 4, gameCanvas.height - 20);
+
+            // Spawn Obstacles
+            if (Math.random() < 0.05) {
+                obstacles.push({
+                    x: Math.random() * (gameCanvas.width - obsWidth),
+                    y: -obsHeight,
+                    speed: 2 + Math.random() * 3
+                });
+            }
+
+            // Update & Draw Obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].y += obstacles[i].speed;
+                ctx.fillStyle = '#ba1a1a'; // Error Red
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, obsWidth, obsHeight);
+
+                // Collision Detection
+                if (
+                    obstacles[i].y + obsHeight >= gameCanvas.height - playerSize - 10 &&
+                    obstacles[i].x < playerX + playerSize &&
+                    obstacles[i].x + obsWidth > playerX
+                ) {
+                    gameOver();
+                }
+
+                if (obstacles[i].y > gameCanvas.height) {
+                    obstacles.splice(i, 1);
+                    score += 10;
+                    gameScoreEl.textContent = `SCORE: ${score.toString().padStart(3, '0')}`;
+                }
+            }
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            cancelAnimationFrame(animationId);
+            gameOverlay.classList.remove('hidden');
+        }
+
+        gameCanvas.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            const rect = gameCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            playerX = Math.max(0, Math.min(gameCanvas.width - playerSize, mouseX - playerSize / 2));
+        });
+
+        restartBtn.addEventListener('click', initGame);
+        
+        // Initial setup but don't start until visible
+        const obs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !gameActive) {
+                initGame();
+                obs.disconnect();
+            }
+        });
+        obs.observe(gameCanvas);
+    }
+
+    // Scroll Reveal and Bento Card Tilt
+    document.addEventListener('DOMContentLoaded', () => {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const stagger = el.getAttribute('data-stagger') || 0;
+                    setTimeout(() => el.classList.add('active'), stagger * 150);
+                    observer.unobserve(el);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal-element').forEach(el => observer.observe(el));
+
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 25;
+                const rotateY = (centerX - x) / 25;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        });
+    });
+    // --- CAR GAME: RETRO RACER ---
+    const carCanvas = document.getElementById('car-game-canvas');
+    const carScoreEl = document.getElementById('car-game-score');
+    const carOverlay = document.getElementById('car-game-overlay');
+    const carRestartBtn = document.getElementById('car-restart-btn');
+    
+    if (carCanvas) {
+        const ctx = carCanvas.getContext('2d');
+        let gameActive = false;
+        let score = 0;
+        let playerX = 0;
+        let obstacles = [];
+        let animationId;
+        const carWidth = 20;
+        const carHeight = 35;
+
+        function initCarGame() {
+            carCanvas.width = carCanvas.offsetWidth;
+            carCanvas.height = carCanvas.offsetHeight;
+            playerX = carCanvas.width / 2 - carWidth / 2;
+            obstacles = [];
+            score = 0;
+            gameActive = true;
+            carOverlay.classList.add('hidden');
+            carLoop();
+        }
+
+        function carLoop() {
+            if (!gameActive) return;
+            ctx.clearRect(0, 0, carCanvas.width, carCanvas.height);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.2;
+            for(let i = -50; i < carCanvas.height; i+= 40) {
+                ctx.fillRect(carCanvas.width/2 - 2, i + (score % 40), 4, 20);
+            }
+            ctx.globalAlpha = 1.0;
+
+            ctx.fillStyle = '#8B5CF6'; 
+            ctx.fillRect(playerX, carCanvas.height - carHeight - 20, carWidth, carHeight);
+            
+            if (Math.random() < 0.03) {
+                obstacles.push({
+                    x: Math.random() * (carCanvas.width - carWidth),
+                    y: -carHeight,
+                    speed: 3 + Math.random() * 2
+                });
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].y += obstacles[i].speed;
+                ctx.fillStyle = '#1b1b1b';
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, carWidth, carHeight);
+
+                if (
+                    obstacles[i].y + carHeight >= carCanvas.height - carHeight - 20 &&
+                    obstacles[i].y <= carCanvas.height - 20 &&
+                    obstacles[i].x < playerX + carWidth &&
+                    obstacles[i].x + carWidth > playerX
+                ) {
+                    carGameOver();
+                }
+
+                if (obstacles[i].y > carCanvas.height) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            score += 1;
+            carScoreEl.textContent = `DISTANCE: ${score}`;
+            animationId = requestAnimationFrame(carLoop);
+        }
+
+        function carGameOver() {
+            gameActive = false;
+            cancelAnimationFrame(animationId);
+            carOverlay.classList.remove('hidden');
+        }
+
+        carCanvas.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            const rect = carCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            playerX = Math.max(0, Math.min(carCanvas.width - carWidth, mouseX - carWidth / 2));
+        });
+
+        carRestartBtn.addEventListener('click', initCarGame);
+        
+        const carObs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !gameActive) {
+                initCarGame();
+                carObs.disconnect();
+            }
+        });
+        carObs.observe(carCanvas);
+    }
+
+    // --- FIGHTING GAME: GRID BRAWLER ---
+    const fightCanvas = document.getElementById('fight-game-canvas');
+    const fightScoreEl = document.getElementById('fight-game-score');
+    const fightOverlay = document.getElementById('fight-game-overlay');
+    const fightRestartBtn = document.getElementById('fight-restart-btn');
+    
+    if (fightCanvas) {
+        const ctx = fightCanvas.getContext('2d');
+        let gameActive = false;
+        let score = 0;
+        let enemies = [];
+        let animationId;
+        const playerSize = 25;
+        let isPunching = false;
+        let punchTimer = 0;
+
+        function initFightGame() {
+            fightCanvas.width = fightCanvas.offsetWidth;
+            fightCanvas.height = fightCanvas.offsetHeight;
+            enemies = [];
+            score = 0;
+            gameActive = true;
+            fightOverlay.classList.add('hidden');
+            fightLoop();
+        }
+
+        function fightLoop() {
+            if (!gameActive) return;
+            
+            ctx.clearRect(0, 0, fightCanvas.width, fightCanvas.height);
+            
+            ctx.strokeStyle = '#22C55E';
+            ctx.globalAlpha = 0.2;
+            ctx.beginPath();
+            for(let x=0; x<=fightCanvas.width; x+=40) { ctx.moveTo(x,0); ctx.lineTo(x,fightCanvas.height); }
+            for(let y=0; y<=fightCanvas.height; y+=40) { ctx.moveTo(0,y); ctx.lineTo(fightCanvas.width,y); }
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+
+            const playerX = 50;
+            const playerY = fightCanvas.height / 2 - playerSize / 2;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(playerX, playerY, playerSize, playerSize);
+            
+            if (isPunching) {
+                ctx.fillStyle = '#22C55E';
+                ctx.fillRect(playerX + playerSize, playerY + 5, 20, 15);
+                punchTimer--;
+                if (punchTimer <= 0) isPunching = false;
+            }
+
+            if (Math.random() < 0.02) {
+                enemies.push({
+                    x: fightCanvas.width,
+                    y: playerY + (Math.random() * 20 - 10),
+                    size: 20,
+                    speed: 1.5 + (score * 0.1)
+                });
+            }
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].x -= enemies[i].speed;
+                ctx.fillStyle = '#ffdad6'; 
+                ctx.fillRect(enemies[i].x, enemies[i].y, enemies[i].size, enemies[i].size);
+
+                if (enemies[i].x < playerX + playerSize && enemies[i].x > playerX) {
+                    fightGameOver();
+                }
+
+                if (isPunching && enemies[i].x < playerX + playerSize + 20 && enemies[i].x > playerX + playerSize) {
+                    enemies.splice(i, 1);
+                    score += 1;
+                    fightScoreEl.textContent = `KOs: ${score}`;
+                } else if (enemies[i].x < 0) {
+                    enemies.splice(i, 1);
+                }
+            }
+
+            animationId = requestAnimationFrame(fightLoop);
+        }
+
+        function fightGameOver() {
+            gameActive = false;
+            cancelAnimationFrame(animationId);
+            fightOverlay.classList.remove('hidden');
+        }
+
+        fightCanvas.addEventListener('mousedown', () => {
+            if (!gameActive) return;
+            isPunching = true;
+            punchTimer = 10; 
+        });
+
+        fightRestartBtn.addEventListener('click', initFightGame);
+        
+        const fightObs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !gameActive) {
+                initFightGame();
+                fightObs.disconnect();
+            }
+        });
+        fightObs.observe(fightCanvas);
+    }
+</script>
+</body></html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aerrik Studio - 3D Editor</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@700&amp;family=Hanken+Grotesk:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Three.js for 3D Animation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#4c4546",
+                        "on-tertiary-container": "#009844",
+                        "on-primary-container": "#848484",
+                        "surface-variant": "#e2e2e2",
+                        "tertiary-fixed": "#6bff8f",
+                        "on-secondary-fixed": "#23005c",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-primary-fixed": "#1b1b1b",
+                        "secondary": "#6b38d4",
+                        "secondary-container": "#8455ef",
+                        "surface-container-low": "#f3f3f4",
+                        "tertiary-fixed-dim": "#4ae176",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#002109",
+                        "primary-container": "#1b1b1b",
+                        "on-error": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#dadada",
+                        "on-surface": "#1a1c1c",
+                        "inverse-on-surface": "#f0f1f1",
+                        "surface": "#f9f9f9",
+                        "tertiary": "#000000",
+                        "inverse-primary": "#c6c6c6",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "on-primary-fixed-variant": "#474747",
+                        "outline-variant": "#cfc4c5",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-secondary-container": "#fffbff",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#e2e2e2",
+                        "on-secondary": "#ffffff",
+                        "ink-black": "#000000",
+                        "on-tertiary-fixed": "#002109",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#e9ddff",
+                        "primary": "#000000",
+                        "grid-line": "#F3F4F6",
+                        "hyper-violet": "#8B5CF6",
+                        "on-background": "#1a1c1c",
+                        "outline": "#7e7576",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#2f3131",
+                        "background": "#f9f9f9",
+                        "on-tertiary-fixed-variant": "#005321",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-tint": "#5e5e5e",
+                        "primary-fixed-dim": "#c6c6c6",
+                        "toxic-green": "#22C55E",
+                        "surface-bright": "#f9f9f9",
+                        "surface-container": "#eeeeee"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "48px",
+                        "margin-mobile": "16px",
+                        "grid-gap": "24px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-xl": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "letterSpacing": "0.01em", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "display-xl": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom grid background */
+        .bg-grid {
+            background-image: linear-gradient(to right, #F3F4F6 1px, transparent 1px),
+                              linear-gradient(to bottom, #F3F4F6 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* Brutalist Button Hover */
+        .btn-brutal:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+        }
+        .btn-brutal:active {
+            transform: translate(0px, 0px);
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+        }
+    </style>
+</head>
+<body class="bg-surface-container-lowest text-ink-black font-body-md min-h-screen flex flex-col bg-grid">
+<!-- TopNavBar -->
+<header class="bg-surface text-primary font-headline-lg text-headline-lg w-full border-b-2 border-ink-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex justify-between items-center px-margin-desktop py-4 w-full sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-ink-black uppercase">Aerrik Studio</span>
+</div>
+<div class="flex-1 flex justify-center max-w-md mx-8">
+<div class="w-full relative border-2 border-ink-black bg-white flex items-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<span class="material-symbols-outlined p-2 text-ink-black">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 font-label-sm text-label-sm p-2 outline-none" placeholder="Search workspace..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4">
+<button class="hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0 w-10 h-10 border-2 border-ink-black bg-white flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<span class="material-symbols-outlined">memory</span>
+</button>
+<button class="hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0 w-10 h-10 border-2 border-ink-black bg-white flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<span class="material-symbols-outlined">sensors</span>
+</button>
+<button class="hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform active:translate-x-0 active:translate-y-0 w-10 h-10 border-2 border-ink-black bg-white flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<span class="material-symbols-outlined">potted_plant</span>
+</button>
+</div>
+<div class="w-10 h-10 border-2 border-ink-black rounded-full overflow-hidden shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A minimalist, geometric 3D avatar of a futuristic robot head. High contrast, sharp edges, stark white background. Minimalist brutalist aesthetic. 8k resolution, clean lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRasAVahYP6utLRgkScPvA6E6pWtO2XB3vPa8H59_M3r6dzbLqATugquwFnJ7xk_42ORGmwFk9e3j0gQ2E0KKFa2FejKMSzQO_icshvqAmWaqpZdSD3kHi0urfYjV0KsIf1GS1uKdaqol2L6FU106IFLy6WQIylX62Y-ZWorxrKCmSUUhcBy1z_5Q7wGB1fGKxJqc9QAL5Snrfdt1CLa8V1V6D09mrgnwzTTyVxlm5vM7jFxktxZbthxAHIUbAwnsFfFog92rsbEQ"/>
+</div>
+</div>
+</header>
+<div class="flex h-[80vh] min-h-[600px] border-b-2 border-ink-black relative">
+<!-- Left SideNavBar (Asset Library) -->
+<aside class="bg-surface text-primary font-label-sm text-label-sm h-full w-64 border-r-2 border-ink-black flex flex-col pt-6 pb-8 z-40 bg-white relative">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-8 h-8 border-2 border-ink-black bg-hyper-violet flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">widgets</span>
+</div>
+<div>
+<h2 class="font-headline-lg text-headline-lg-mobile font-bold text-ink-black leading-none">ASSET LIBRARY</h2>
+</div>
+</div>
+<span class="text-on-surface-variant text-[10px] tracking-widest font-bold">V2.4.0-STABLE</span>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 bg-hyper-violet text-on-tertiary border-2 border-ink-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-transform active:scale-95 font-bold" href="#">
+<span class="material-symbols-outlined">deployed_code</span>
+<span class="uppercase">Models</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors border-2 border-transparent hover:border-ink-black" href="#">
+<span class="material-symbols-outlined">texture</span>
+<span class="uppercase">Textures</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors border-2 border-transparent hover:border-ink-black" href="#">
+<span class="material-symbols-outlined">light_mode</span>
+<span class="uppercase">Lights</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors border-2 border-transparent hover:border-ink-black" href="#">
+<span class="material-symbols-outlined">public</span>
+<span class="uppercase">Environment</span>
+</a>
+</nav>
+<div class="px-4 mt-auto mb-6">
+<button class="w-full py-3 border-2 border-ink-black bg-toxic-green text-ink-black font-bold uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] btn-brutal transition-transform">
+                    Import Asset
+                </button>
+</div>
+<div class="px-4 pt-4 border-t-2 border-ink-black space-y-1">
+<a class="flex items-center gap-3 px-2 py-2 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="uppercase text-[10px]">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-2 py-2 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="uppercase text-[10px]">Support</span>
+</a>
+</div>
+</aside>
+<!-- Center Viewport -->
+<main class="flex-1 relative bg-surface-container-low flex flex-col m-6 border-2 border-ink-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-white overflow-hidden">
+<!-- Viewport Header -->
+<div class="h-12 border-b-2 border-ink-black flex items-center justify-between px-4 bg-surface">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 bg-toxic-green border-2 border-ink-black rounded-full inline-block"></span>
+<span class="font-label-sm text-label-sm font-bold uppercase">Perspective</span>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 text-[10px] font-bold uppercase border-2 border-ink-black bg-white hover:bg-hyper-violet hover:text-white transition-colors">Wireframe</button>
+<button class="px-3 py-1 text-[10px] font-bold uppercase border-2 border-ink-black bg-ink-black text-white">Solid</button>
+<button class="px-3 py-1 text-[10px] font-bold uppercase border-2 border-ink-black bg-white hover:bg-hyper-violet hover:text-white transition-colors">Rendered</button>
+</div>
+</div>
+<!-- Viewport Content Area -->
+<div class="flex-1 relative w-full h-full">
+<!-- Placeholder for 3D Scene -->
+<div class="absolute inset-0 w-full h-full flex items-center justify-center opacity-20">
+<span class="font-headline-lg text-display-xl text-ink-black transform -rotate-12 opacity-10 uppercase tracking-tighter">Viewport Active</span>
+</div>
+<canvas id="viewport-3d" class="absolute inset-0 w-full h-full bg-white"></canvas>
+<!-- Floating Controls -->
+<div class="absolute right-6 bottom-6 flex flex-col gap-4">
+<button class="w-12 h-12 border-2 border-ink-black bg-white text-ink-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(139,92,246,1)] hover:-translate-y-1 hover:-translate-x-1 transition-transform active:translate-y-0 active:translate-x-0">
+<span class="material-symbols-outlined">360</span>
+</button>
+<button class="w-12 h-12 border-2 border-ink-black bg-white text-ink-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(139,92,246,1)] hover:-translate-y-1 hover:-translate-x-1 transition-transform active:translate-y-0 active:translate-x-0">
+<span class="material-symbols-outlined">pan_tool</span>
+</button>
+<button class="w-12 h-12 border-2 border-ink-black bg-white text-ink-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(139,92,246,1)] hover:-translate-y-1 hover:-translate-x-1 transition-transform active:translate-y-0 active:translate-x-0">
+<span class="material-symbols-outlined">zoom_in</span>
+</button>
+</div>
+<!-- Viewport Stats -->
+<div class="absolute left-4 bottom-4 bg-white border-2 border-ink-black p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<ul class="font-label-sm text-[10px] uppercase space-y-1">
+<li><span class="font-bold">Faces:</span> 24,512</li>
+<li><span class="font-bold">Verts:</span> 12,258</li>
+<li><span class="font-bold">FPS:</span> 60.0</li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Right SideNavBar (Properties) -->
+<aside class="bg-surface text-primary font-label-sm text-label-sm h-full w-80 border-l-2 border-ink-black flex flex-col pt-6 pb-8 z-40 bg-white relative overflow-y-auto">
+<div class="px-6 mb-8 border-b-2 border-ink-black pb-6">
+<h2 class="font-headline-lg text-headline-lg-mobile font-bold text-ink-black uppercase leading-none mb-2">PROPERTIES</h2>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">category</span>
+<span class="uppercase font-bold tracking-widest text-[10px]">Object: Mesh_001</span>
+</div>
+</div>
+<!-- Tabs -->
+<div class="flex border-b-2 border-ink-black mb-6">
+<button class="flex-1 py-3 border-r-2 border-ink-black border-l-4 border-l-toxic-green bg-surface-container-low text-ink-black font-bold uppercase flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">open_in_full</span>
+</button>
+<button class="flex-1 py-3 border-r-2 border-ink-black text-on-surface-variant hover:text-ink-black hover:bg-surface-container transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">palette</span>
+</button>
+<button class="flex-1 py-3 text-on-surface-variant hover:text-ink-black hover:bg-surface-container transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+</button>
+</div>
+<!-- Transform Controls -->
+<div class="px-6 space-y-8">
+<!-- Position -->
+<div>
+<h3 class="uppercase font-bold mb-3 border-b-2 border-ink-black pb-1 inline-block">Position</h3>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<span class="w-6 text-hyper-violet font-bold">X</span>
+<input class="flex-1 border-2 border-ink-black bg-surface-container-lowest p-2 text-right font-label-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:outline-none focus:ring-0" type="text" value="0.000m"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-6 text-toxic-green font-bold">Y</span>
+<input class="flex-1 border-2 border-ink-black bg-surface-container-lowest p-2 text-right font-label-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:outline-none focus:ring-0" type="text" value="2.450m"/>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-6 text-ink-black font-bold">Z</span>
+<input class="flex-1 border-2 border-ink-black bg-surface-container-lowest p-2 text-right font-label-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:outline-none focus:ring-0" type="text" value="-1.000m"/>
+</div>
+</div>
+</div>
+<!-- Rotation -->
+<div>
+<h3 class="uppercase font-bold mb-3 border-b-2 border-ink-black pb-1 inline-block">Rotation</h3>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<span class="w-6 text-hyper-violet font-bold">X</span>
+<div class="flex-1 border-2 border-ink-black bg-surface-container-lowest flex items-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<div class="h-full w-1/3 bg-hyper-violet/20 border-r-2 border-ink-black flex items-center px-2">
+<div class="w-full h-1 bg-ink-black"></div>
+</div>
+<input class="flex-1 bg-transparent p-2 text-right font-label-sm border-none focus:outline-none focus:ring-0" type="text" value="45°"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-6 text-toxic-green font-bold">Y</span>
+<div class="flex-1 border-2 border-ink-black bg-surface-container-lowest flex items-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<div class="h-full w-0 bg-toxic-green/20 border-r-2 border-ink-black flex items-center px-2"></div>
+<input class="flex-1 bg-transparent p-2 text-right font-label-sm border-none focus:outline-none focus:ring-0" type="text" value="0°"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-6 text-ink-black font-bold">Z</span>
+<div class="flex-1 border-2 border-ink-black bg-surface-container-lowest flex items-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<div class="h-full w-2/3 bg-ink-black/20 border-r-2 border-ink-black flex items-center px-2">
+<div class="w-full h-1 bg-ink-black"></div>
+</div>
+<input class="flex-1 bg-transparent p-2 text-right font-label-sm border-none focus:outline-none focus:ring-0" type="text" value="90°"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Scale -->
+<div>
+<h3 class="uppercase font-bold mb-3 border-b-2 border-ink-black pb-1 inline-block">Scale</h3>
+<div class="flex items-center gap-2 mb-3 border-2 border-ink-black p-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+<button class="flex-1 bg-ink-black text-white p-1 text-[10px] uppercase font-bold text-center">Uniform</button>
+<button class="flex-1 hover:bg-surface-container p-1 text-[10px] uppercase font-bold text-center transition-colors">Individual</button>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-ink-black">aspect_ratio</span>
+<input class="flex-1 border-2 border-ink-black bg-surface-container-lowest p-2 text-right font-label-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:outline-none focus:ring-0" type="text" value="1.000"/>
+</div>
+</div>
+</div>
+</aside>
+</div>
+
+<!-- New Long Section: Timeline and Animation Tracks -->
+<section class="bg-surface p-6 border-b-2 border-ink-black min-h-[400px]">
+    <div class="max-w-7xl mx-auto border-2 border-ink-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="bg-ink-black text-white px-4 py-2 flex items-center justify-between border-b-2 border-ink-black">
+            <h3 class="font-bold text-label-sm uppercase tracking-widest">Animation Timeline</h3>
+            <div class="flex gap-2">
+                <button class="material-symbols-outlined text-[16px]">play_arrow</button>
+                <button class="material-symbols-outlined text-[16px]">stop</button>
+            </div>
+        </div>
+        <div class="flex flex-col p-4 space-y-4">
+            <!-- Timeline Headers -->
+            <div class="flex items-center text-[10px] text-on-surface-variant uppercase font-bold border-b border-outline-variant pb-2">
+                <div class="w-48">Track Name</div>
+                <div class="flex-1 flex justify-between px-2">
+                    <span>00:00</span>
+                    <span>00:01</span>
+                    <span>00:02</span>
+                    <span>00:03</span>
+                    <span>00:04</span>
+                    <span>00:05</span>
+                </div>
+            </div>
+            
+            <!-- Track 1 -->
+            <div class="flex items-center">
+                <div class="w-48 text-[12px] font-bold">Mesh_001 : Rotation Y</div>
+                <div class="flex-1 bg-surface-container-high h-6 relative border-2 border-ink-black rounded overflow-hidden">
+                    <div class="absolute top-0 bottom-0 left-[10%] w-[60%] bg-toxic-green opacity-50 border-x-2 border-ink-black"></div>
+                    <!-- Keyframes -->
+                    <div class="absolute top-1/2 -translate-y-1/2 left-[10%] w-3 h-3 bg-ink-black rotate-45 transform origin-center"></div>
+                    <div class="absolute top-1/2 -translate-y-1/2 left-[40%] w-3 h-3 bg-ink-black rotate-45 transform origin-center"></div>
+                    <div class="absolute top-1/2 -translate-y-1/2 left-[70%] w-3 h-3 bg-ink-black rotate-45 transform origin-center"></div>
+                </div>
+            </div>
+            <!-- Track 2 -->
+            <div class="flex items-center">
+                <div class="w-48 text-[12px] font-bold">Mesh_001 : Scale</div>
+                <div class="flex-1 bg-surface-container-high h-6 relative border-2 border-ink-black rounded overflow-hidden">
+                    <div class="absolute top-0 bottom-0 left-[20%] w-[40%] bg-hyper-violet opacity-50 border-x-2 border-ink-black"></div>
+                    <!-- Keyframes -->
+                    <div class="absolute top-1/2 -translate-y-1/2 left-[20%] w-3 h-3 bg-ink-black rotate-45 transform origin-center"></div>
+                    <div class="absolute top-1/2 -translate-y-1/2 left-[60%] w-3 h-3 bg-ink-black rotate-45 transform origin-center"></div>
+                </div>
+            </div>
+            
+            <!-- Extra padding to make page longer -->
+            <div class="h-[200px] flex items-center justify-center border-2 border-dashed border-outline-variant mt-8 bg-surface-container-low text-on-surface-variant font-label-sm uppercase">
+                + Add New Track
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Additional Nodes Section for length -->
+<section class="bg-surface-container-lowest p-6 min-h-[500px]">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="font-headline-lg text-headline-lg-mobile font-bold uppercase mb-6 border-b-2 border-ink-black inline-block pb-2">Material Nodes</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="border-2 border-ink-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center mb-4 border-b-2 border-ink-black pb-2">
+                    <span class="font-bold uppercase text-[12px] text-hyper-violet">Base Color</span>
+                    <span class="material-symbols-outlined text-[16px]">palette</span>
+                </div>
+                <div class="space-y-2 text-[12px]">
+                    <div class="flex justify-between"><span>Hex</span><span class="font-bold">#22C55E</span></div>
+                    <div class="flex justify-between"><span>Roughness</span><span class="font-bold">0.4</span></div>
+                </div>
+            </div>
+            <div class="border-2 border-ink-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center mb-4 border-b-2 border-ink-black pb-2">
+                    <span class="font-bold uppercase text-[12px] text-toxic-green">Normal Map</span>
+                    <span class="material-symbols-outlined text-[16px]">texture</span>
+                </div>
+                <div class="space-y-2 text-[12px]">
+                    <div class="flex justify-between"><span>Strength</span><span class="font-bold">1.0</span></div>
+                    <div class="flex justify-between"><span>Scale</span><span class="font-bold">2.5</span></div>
+                </div>
+            </div>
+            <div class="border-2 border-ink-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center mb-4 border-b-2 border-ink-black pb-2">
+                    <span class="font-bold uppercase text-[12px]">Emission</span>
+                    <span class="material-symbols-outlined text-[16px]">light_mode</span>
+                </div>
+                <div class="space-y-2 text-[12px]">
+                    <div class="flex justify-between"><span>Intensity</span><span class="font-bold">5.0</span></div>
+                    <div class="flex justify-between"><span>Color</span><span class="font-bold">#6b38d4</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Three.js Setup
+    const canvas = document.getElementById('viewport-3d');
+    if (canvas) {
+        // Scene, Camera, Renderer
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#f9f9f9');
+        
+        const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+        camera.position.z = 5;
+        camera.position.y = 2;
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        
+        // Add Grid Helper to match UI aesthetic
+        const gridHelper = new THREE.GridHelper(10, 20, 0x000000, 0xcccccc);
+        scene.add(gridHelper);
+
+        // Add 3D Object (Icosahedron)
+        const geometry = new THREE.IcosahedronGeometry(1.5, 0);
+        
+        // Create edges for brutalist wireframe look
+        const edges = new THREE.EdgesGeometry(geometry);
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
+        const wireframe = new THREE.LineSegments(edges, lineMaterial);
+        
+        // Solid material with hyper-violet color
+        const material = new THREE.MeshStandardMaterial({ 
+            color: 0x8B5CF6, 
+            polygonOffset: true, 
+            polygonOffsetFactor: 1, 
+            polygonOffsetUnits: 1 
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        
+        scene.add(mesh);
+        scene.add(wireframe);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0x22C55E, 1); // toxic green light
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate the mesh
+            mesh.rotation.y += 0.01;
+            mesh.rotation.x += 0.005;
+            
+            // Sync wireframe rotation
+            wireframe.rotation.copy(mesh.rotation);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle Resize
+        window.addEventListener('resize', () => {
+            if(canvas) {
+                camera.aspect = canvas.clientWidth / canvas.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            }
+        });
+        
+        // Initial resize call just in case
+        setTimeout(() => {
+            camera.aspect = canvas.clientWidth / canvas.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        }, 100);
+    }
+</script>
+</body></html>
