@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
+    <title>Aerrik Studio // 404 Sector Not Found</title>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "ink-black": "#000000",
+                        "surface": "#f9f9f9",
+                        "surface-container-low": "#f3f3f4",
+                        "on-surface-variant": "#4c4546",
+                        "hyper-violet": "#8B5CF6",
+                        "toxic-green": "#22C55E",
+                        "error": "#ba1a1a"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Space Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-xl": ["Space Grotesk"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            cursor: crosshair;
+        }
+        .bg-grid {
+            background-image: linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+                              linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .hard-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        .hard-shadow-sm {
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+        .hard-shadow-lg {
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+        .btn-mechanical {
+            transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease;
+        }
+        .btn-mechanical:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+        .btn-mechanical:active {
+            transform: translate(1px, 1px) !important;
+            box-shadow: 1px 1px 0px 0px #000000 !important;
+        }
+        .text-shadow-retro {
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.9);
+        }
+        @media (min-width: 768px) {
+            .text-shadow-retro {
+                text-shadow: 8px 8px 0px rgba(0,0,0,0.9);
+            }
+        }
+        .glitch-anim {
+            animation: glitch 2.5s infinite;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            2% { transform: translate(-3px, 2px); }
+            4% { transform: translate(3px, -2px); }
+            6% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+        .scanlines::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.01));
+            z-index: 2;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body class="bg-surface text-ink-black font-body-md min-h-screen flex flex-col justify-between relative overflow-x-hidden bg-grid">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex justify-between items-center px-4 sm:px-8 py-3.5 border-b-2 border-ink-black bg-white sticky top-0 z-50 shadow-sm">
+        <a href="index.html" class="flex items-center gap-2 font-display-xl text-base sm:text-lg font-bold tracking-tighter text-ink-black uppercase hover:text-hyper-violet transition-colors">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+            <span>AERRIK STUDIO</span>
+        </a>
+        <div class="flex items-center gap-2 font-label-sm text-xs">
+            <span class="px-2.5 py-1 bg-error text-white font-bold border-2 border-ink-black hard-shadow-sm animate-pulse">
+                ERR_CODE // 404
+            </span>
+        </div>
+    </header>
+
+    <!-- Main 404 Hero Section -->
+    <main class="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-8 py-10 sm:py-16 max-w-5xl mx-auto w-full relative z-10">
+        
+        <!-- Status Error Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border-2 border-ink-black font-label-sm text-[11px] sm:text-xs mb-4 uppercase tracking-wider hard-shadow">
+            <span class="w-2.5 h-2.5 rounded-full bg-error animate-ping"></span>
+            <span>SPATIAL COORDINATES LOST IN THE VOID</span>
+        </div>
+
+        <!-- Giant 404 Headline with 3D Canvas Background -->
+        <div class="relative w-full flex items-center justify-center my-2 sm:my-4">
+            <!-- 3D Glitch Wormhole Canvas -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 opacity-70">
+                <canvas id="canvas-404" class="w-[280px] h-[280px] sm:w-[400px] sm:h-[400px] block"></canvas>
+            </div>
+
+            <h1 class="font-display-xl text-[clamp(4.5rem,18vw,14rem)] leading-none text-ink-black text-shadow-retro uppercase tracking-tighter glitch-anim font-bold select-none">
+                404
+            </h1>
+        </div>
+
+        <h2 class="font-headline-lg text-xl sm:text-2xl md:text-3xl font-bold uppercase tracking-tight text-ink-black mb-3">
+            SECTOR_UNRESOLVED // DIMENSIONAL ANOMALY
+        </h2>
+
+        <p class="font-label-sm text-xs sm:text-sm text-on-surface-variant max-w-lg mb-8 leading-relaxed">
+            The requested spatial node or entity does not exist in this quantum runtime. Neural link disrupted at current address.
+        </p>
+
+        <!-- Live Terminal Diagnostic Box -->
+        <div class="w-full max-w-xl bg-ink-black text-toxic-green border-2 border-ink-black p-3.5 sm:p-4 text-left font-label-sm text-[11px] sm:text-xs hard-shadow mb-8 scanlines relative overflow-hidden">
+            <div class="flex justify-between items-center border-b border-toxic-green/30 pb-1.5 mb-2 text-white text-[10px]">
+                <span>DIAGNOSTIC_LOG // SYS_RECOVERY.EXE</span>
+                <span class="text-error font-bold">STATUS: UNREACHABLE</span>
+            </div>
+            <div class="space-y-1 font-mono">
+                <div>&gt; REQUEST_URI: <span class="text-white" id="current-url">/unknown_sector</span></div>
+                <div>&gt; ATTEMPTING QUANTUM RESOLUTION... <span class="text-error">[FAILED]</span></div>
+                <div>&gt; SUGGESTION: RE-ROUTE TO VERIFIED REALITY NODES</div>
+            </div>
+        </div>
+
+        <!-- Quick Re-Route Buttons Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-3xl">
+            <!-- Button 1: Main Portal -->
+            <a href="index.html" class="p-3.5 sm:p-4 bg-toxic-green text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow flex flex-col items-center justify-center gap-1.5 btn-mechanical">
+                <span class="material-symbols-outlined text-xl">home</span>
+                <span>MAIN PORTAL</span>
+            </a>
+
+            <!-- Button 2: Particle World -->
+            <a href="particle-world.html" class="p-3.5 sm:p-4 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow flex flex-col items-center justify-center gap-1.5 btn-mechanical hover:bg-hyper-violet hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-xl text-hyper-violet">blur_on</span>
+                <span>PARTICLE WORLD</span>
+            </a>
+
+            <!-- Button 3: 3D Studio -->
+            <a href="studio.html" class="p-3.5 sm:p-4 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow flex flex-col items-center justify-center gap-1.5 btn-mechanical hover:bg-hyper-violet hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-xl">view_in_ar</span>
+                <span>3D STUDIO</span>
+            </a>
+
+            <!-- Button 4: CLI Tool -->
+            <a href="cli.html" class="p-3.5 sm:p-4 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow flex flex-col items-center justify-center gap-1.5 btn-mechanical hover:bg-hyper-violet hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-xl">terminal</span>
+                <span>DEPLOY CLI</span>
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t-2 border-ink-black bg-white p-4 text-center font-label-sm text-xs text-on-surface-variant flex flex-col sm:flex-row justify-between items-center px-4 sm:px-8 gap-2">
+        <div>AERRIK STUDIO // SYSTEM PROTOCOL RECOVERY ENGINE</div>
+        <a href="index.html" class="font-bold text-ink-black hover:text-hyper-violet underline">Return to Safe Coordinates &rarr;</a>
+    </footer>
+
+    <!-- Three.js 3D Quantum Vortex Background Script -->
+    <script>
+        // Display Current Page URL in Terminal Log
+        const currentUrlEl = document.getElementById('current-url');
+        if (currentUrlEl) {
+            currentUrlEl.textContent = window.location.pathname || '/unresolved_sector';
+        }
+
+        // 3D Three.js Anomaly Core
+        (function() {
+            const canvas = document.getElementById('canvas-404');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+            camera.position.z = 18;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(400, 400);
+
+            // Anomaly Particle Vortex
+            const count = 1800;
+            const geo = new THREE.BufferGeometry();
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                const r = 3 + Math.random() * 8;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random() * 2 - 1);
+                pos[i] = r * Math.sin(phi) * Math.cos(theta);
+                pos[i + 1] = r * Math.sin(phi) * Math.sin(theta);
+                pos[i + 2] = r * Math.cos(phi);
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+            const mat = new THREE.PointsMaterial({
+                color: 0x8B5CF6,
+                size: 0.25,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const particles = new THREE.Points(geo, mat);
+            scene.add(particles);
+
+            // Wireframe Icosahedron Core
+            const coreGeo = new THREE.IcosahedronGeometry(4.5, 1);
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0xba1a1a, wireframe: true, transparent: true, opacity: 0.35 });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            scene.add(core);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particles.rotation.y += 0.015;
+                particles.rotation.x += 0.008;
+                core.rotation.y -= 0.02;
+                core.rotation.z += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+        })();
+    </script>
+</body>
+</html>

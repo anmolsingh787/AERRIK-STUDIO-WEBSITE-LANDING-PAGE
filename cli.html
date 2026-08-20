@@ -2,7 +2,7 @@
 <html class="light" lang="en">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
     <title>AERRIK STUDIO // CLI DEPLOYMENT</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -44,7 +44,7 @@
         }
         .btn-mechanical { transition: all 0.1s ease; }
         .btn-mechanical:active {
-            transform: translate(4px, 4px) !important;
+            transform: translate(2px, 2px) !important;
             box-shadow: 0px 0px 0px 0px #000000 !important;
         }
         .glitch-text:hover {
@@ -58,52 +58,148 @@
             80% { transform: translate(2px, -2px); }
             100% { transform: translate(0); }
         }
-        .text-shadow-retro { text-shadow: 8px 8px 0px rgba(0,0,0,1); }
+        .text-shadow-retro { text-shadow: 4px 4px 0px rgba(0,0,0,1); }
+        @media (min-width: 768px) {
+            .text-shadow-retro { text-shadow: 8px 8px 0px rgba(0,0,0,1); }
+        }
     </style>
 </head>
-<body class="bg-surface text-ink-black font-body-md min-h-screen flex flex-col bg-grid items-center justify-center relative overflow-x-hidden pb-12">
+<body class="bg-surface text-ink-black font-body-md min-h-screen flex flex-col bg-grid items-center justify-between relative overflow-x-hidden p-4 sm:p-0">
     
     <!-- Top Nav -->
-    <nav class="fixed top-0 w-full flex justify-between items-center px-8 py-4 border-b-2 border-ink-black bg-surface z-50">
-        <div class="font-display-xl text-[24px] tracking-tighter text-ink-black uppercase font-bold glitch-text cursor-pointer hover:text-hyper-violet transition-colors" onclick="window.location.href='index.html'">
-            < AERRIK_STUDIO
-        </div>
-        <div class="font-label-sm text-[12px] px-3 py-1 bg-ink-black text-white uppercase font-bold animate-pulse">
-            SYSTEM_ONLINE
+    <nav class="fixed top-0 w-full flex justify-between items-center px-4 sm:px-8 py-3 sm:py-4 border-b-2 border-ink-black bg-surface z-50 shadow-sm">
+        <a href="index.html" class="font-display-xl text-[16px] sm:text-[22px] tracking-tighter text-ink-black uppercase font-bold glitch-text cursor-pointer hover:text-hyper-violet transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>AERRIK STUDIO</span>
+        </a>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="cli-bgm-btn" title="Play Romantic Ambient Melody" class="px-2.5 py-1 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow flex items-center gap-1 hover:bg-hyper-violet hover:text-white transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-hyper-violet" id="cli-bgm-icon">music_note</span>
+                <span class="hidden sm:inline" id="cli-bgm-text">MELODY: PLAY</span>
+            </button>
+            <div class="font-label-sm text-[10px] sm:text-[12px] px-2.5 sm:px-3 py-1 bg-ink-black text-white uppercase font-bold animate-pulse">
+                SYSTEM_ONLINE
+            </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="relative z-10 flex flex-col items-center justify-center text-center w-full px-4 mt-28">
-        <h1 class="font-display-xl text-[80px] md:text-[160px] leading-[0.9] text-ink-black text-shadow-retro mb-4 uppercase tracking-tighter glitch-text">
+    <main class="relative z-10 flex flex-col items-center justify-center text-center w-full px-3 sm:px-4 mt-20 sm:mt-24 mb-12 max-w-4xl mx-auto">
+        <h1 class="font-display-xl text-[clamp(2.5rem,10vw,8.75rem)] leading-[0.92] text-ink-black text-shadow-retro mb-2 sm:mb-4 uppercase tracking-tighter glitch-text font-bold break-words">
             AERRIK<br>STUDIO
         </h1>
         
-        <div class="bg-white border-2 border-ink-black p-8 hard-shadow max-w-2xl w-full mt-16 flex flex-col items-center relative z-20">
+        <div class="bg-white border-2 border-ink-black p-5 sm:p-8 hard-shadow max-w-2xl w-full mt-4 sm:mt-8 flex flex-col items-center relative z-20">
             <!-- decorative elements -->
-            <div class="absolute -top-3 -left-3 w-6 h-6 bg-hyper-violet border-2 border-ink-black z-20"></div>
-            <div class="absolute -bottom-3 -right-3 w-6 h-6 bg-toxic-green border-2 border-ink-black z-20"></div>
+            <div class="absolute -top-2.5 -left-2.5 sm:-top-3 sm:-left-3 w-5 h-5 sm:w-6 sm:h-6 bg-hyper-violet border-2 border-ink-black z-20"></div>
+            <div class="absolute -bottom-2.5 -right-2.5 sm:-bottom-3 sm:-right-3 w-5 h-5 sm:w-6 sm:h-6 bg-toxic-green border-2 border-ink-black z-20"></div>
             
-            <span class="material-symbols-outlined text-6xl text-hyper-violet mb-4" style="font-variation-settings: 'FILL' 1;">terminal</span>
-            <h2 class="font-headline-lg text-[32px] mb-4 uppercase font-bold tracking-tighter">Aerrik CLI Available</h2>
-            <p class="font-label-sm text-[14px] text-on-surface-variant mb-8 uppercase text-center max-w-md leading-relaxed">
+            <span class="material-symbols-outlined text-4xl sm:text-6xl text-hyper-violet mb-3 sm:mb-4" style="font-variation-settings: 'FILL' 1;">terminal</span>
+            <h2 class="font-headline-lg text-lg sm:text-[32px] mb-2 sm:mb-3 uppercase font-bold tracking-tighter">Aerrik CLI Available</h2>
+            <p class="font-label-sm text-xs sm:text-[14px] text-on-surface-variant mb-6 sm:mb-8 uppercase text-center max-w-md leading-relaxed">
                 Deploy agents directly from your terminal. Initialize worlds locally and connect to the decentralized autonomous intellect network.
             </p>
             
-            <a href="https://github.com/aerrik-studio/aerrik-cli" target="_blank" class="w-full md:w-auto inline-flex group px-12 py-5 bg-toxic-green text-ink-black border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all btn-mechanical items-center justify-center gap-3">
-                <span class="font-label-sm text-[18px] font-bold uppercase">VIEW CLI REPO</span>
-                <span class="material-symbols-outlined font-bold">open_in_new</span>
+            <a href="https://github.com/aerrik-studio/aerrik-cli" target="_blank" class="w-full sm:w-auto inline-flex group px-6 sm:px-12 py-3.5 sm:py-5 bg-toxic-green text-ink-black border-2 border-ink-black hard-shadow hover:-translate-x-1 hover:-translate-y-1 transition-all btn-mechanical items-center justify-center gap-2 sm:gap-3">
+                <span class="font-label-sm text-sm sm:text-[18px] font-bold uppercase">VIEW CLI REPO</span>
+                <span class="material-symbols-outlined font-bold text-base sm:text-lg">open_in_new</span>
             </a>
             
-            <div class="mt-10 bg-surface-container-low w-full p-4 border-2 border-ink-black font-label-sm text-left flex justify-between items-center group">
-                <code class="text-hyper-violet font-bold text-[14px]">> npm install -g @aerrik/cli</code>
-                <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-ink-black transition-colors" onclick="navigator.clipboard.writeText('npm install -g @aerrik/cli'); alert('Copied to clipboard!')" title="Copy to clipboard">content_copy</span>
+            <div class="mt-6 sm:mt-10 bg-surface-container-low w-full p-3 sm:p-4 border-2 border-ink-black font-label-sm text-left flex justify-between items-center gap-2">
+                <code class="text-hyper-violet font-bold text-[11px] sm:text-[14px] break-all">> npm install -g @aerrik/cli</code>
+                <button class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-ink-black transition-colors p-1 flex-shrink-0" onclick="navigator.clipboard.writeText('npm install -g @aerrik/cli'); alert('Copied to clipboard!')" title="Copy to clipboard">content_copy</button>
             </div>
         </div>
     </main>
 
     <!-- Background Elements -->
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-toxic-green rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
-    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-hyper-violet rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style="animation-delay: 2s;"></div>
+    <div class="fixed -top-40 -left-40 w-72 sm:w-96 h-72 sm:h-96 bg-toxic-green rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none animate-pulse"></div>
+    <div class="fixed -bottom-40 -right-40 w-72 sm:w-96 h-72 sm:h-96 bg-hyper-violet rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none animate-pulse" style="animation-delay: 2s;"></div>
+
+    <script>
+        // Romantic Chill Melody Synthesizer Engine
+        let cliAudioCtx = null;
+        let isCliBgmPlaying = false;
+        let cliBgmInterval = null;
+        const cliChords = [
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [164.81, 196.00, 246.94, 293.66], // Em7
+            [146.83, 174.61, 220.00, 261.63], // Dm7
+            [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ];
+        let cliChordIdx = 0;
+
+        function getCliAudioContext() {
+            if (!cliAudioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) cliAudioCtx = new AudioContext();
+            }
+            if (cliAudioCtx && cliAudioCtx.state === 'suspended') {
+                cliAudioCtx.resume();
+            }
+            return cliAudioCtx;
+        }
+
+        function playCliRomanticChord(notes) {
+            if (!isCliBgmPlaying) return;
+            try {
+                const ctx = getCliAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const duration = 3.6;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(650, now);
+
+                const masterGain = ctx.createGain();
+                masterGain.gain.setValueAtTime(0.001, now);
+                masterGain.gain.linearRampToValueAtTime(0.11, now + 0.8);
+                masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                filter.connect(masterGain);
+                masterGain.connect(ctx.destination);
+
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+                    osc.connect(filter);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                });
+            } catch(e) {}
+        }
+
+        const cliBgmBtn = document.getElementById('cli-bgm-btn');
+        const cliBgmIcon = document.getElementById('cli-bgm-icon');
+        const cliBgmText = document.getElementById('cli-bgm-text');
+
+        if (cliBgmBtn) {
+            cliBgmBtn.addEventListener('click', () => {
+                isCliBgmPlaying = !isCliBgmPlaying;
+                if (isCliBgmPlaying) {
+                    getCliAudioContext();
+                    if (cliBgmIcon) cliBgmIcon.textContent = 'pause';
+                    if (cliBgmText) cliBgmText.textContent = 'MELODY: ON';
+                    cliBgmBtn.classList.add('bg-hyper-violet', 'text-white');
+                    cliBgmBtn.classList.remove('bg-white', 'text-ink-black');
+                    playCliRomanticChord(cliChords[cliChordIdx]);
+                    cliChordIdx = (cliChordIdx + 1) % cliChords.length;
+                    cliBgmInterval = setInterval(() => {
+                        playCliRomanticChord(cliChords[cliChordIdx]);
+                        cliChordIdx = (cliChordIdx + 1) % cliChords.length;
+                    }, 3500);
+                } else {
+                    if (cliBgmIcon) cliBgmIcon.textContent = 'music_note';
+                    if (cliBgmText) cliBgmText.textContent = 'MELODY: PLAY';
+                    cliBgmBtn.classList.remove('bg-hyper-violet', 'text-white');
+                    cliBgmBtn.classList.add('bg-white', 'text-ink-black');
+                    if (cliBgmInterval) clearInterval(cliBgmInterval);
+                }
+            });
+        }
+    </script>
 </body>
 </html>

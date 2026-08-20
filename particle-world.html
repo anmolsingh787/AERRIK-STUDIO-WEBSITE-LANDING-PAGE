@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
+    <title>Aerrik // 3D Pulsar Binary Collision &amp; Fire Star Supernova</title>
+    <!-- Three.js and OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "ink-black": "#000000",
+                        "silky-white": "#fcfcfd",
+                        "void-pearl": "#f4f4f6",
+                        "hyper-violet": "#8B5CF6",
+                        "toxic-green": "#22C55E",
+                        "pulsar-cyan": "#00F0FF",
+                        "fire-orange": "#FF4500",
+                        "solar-gold": "#FFA500",
+                        "surface": "#f9f9f9"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Space Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-xl": ["Space Grotesk"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            cursor: crosshair;
+            user-select: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f1f3f7 50%, #dbe0e8 100%);
+            transition: background 1.5s ease;
+        }
+
+        body.fire-mode {
+            background: radial-gradient(circle at 50% 50%, #1a0800 0%, #0d0400 55%, #050100 100%) !important;
+            color: #ffffff !important;
+        }
+
+        .hard-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+
+        .hard-shadow-sm {
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+
+        .btn-mechanical {
+            transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease;
+        }
+        .btn-mechanical:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0px 0px #000000;
+        }
+        .btn-mechanical:active {
+            transform: translate(1px, 1px) !important;
+            box-shadow: 1px 1px 0px 0px #000000 !important;
+        }
+
+        .void-overlay::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #sat-hud-tag {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: none;
+            z-index: 25;
+            transition: opacity 0.2s;
+        }
+
+        /* Screen Flash on Supernova */
+        #blast-flash {
+            position: fixed;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+            transition: opacity 0.1s ease-out;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative flex flex-col font-body-md text-ink-black void-overlay">
+
+    <!-- Supernova Screen Flash Overlay -->
+    <div id="blast-flash"></div>
+
+    <!-- Satellite 3D Dynamic HUD Pin -->
+    <div id="sat-hud-tag" class="hidden flex-col items-center">
+        <div class="px-2.5 py-1 bg-ink-black text-white border border-toxic-green font-label-sm text-[10px] font-bold hard-shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-toxic-green animate-ping"></span>
+            <span>🛰️ AERRIK STUDIO // ORBITAL RELAY</span>
+        </div>
+        <div class="w-0.5 h-4 bg-toxic-green"></div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="absolute top-0 left-0 right-0 z-30 flex flex-wrap justify-between items-center px-3 sm:px-8 py-2.5 sm:py-3.5 bg-white/90 backdrop-blur-md border-b-2 border-ink-black shadow-sm gap-2">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Back Button to Main Page -->
+            <a href="index.html" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-ink-black text-white font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm hover:bg-hyper-violet transition-colors btn-mechanical">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span class="hidden sm:inline">RETURN TO MAIN PORTAL</span>
+                <span class="inline sm:hidden">PORTAL</span>
+            </a>
+            <span id="header-status-badge" class="hidden md:inline-block px-2.5 py-0.5 bg-hyper-violet text-white font-label-sm text-[10px] font-bold border border-ink-black uppercase">PULSAR NEUTRON STAR // READY</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-3">
+            <!-- MAIN SUPERNOVA COLLISION BUTTON (BLACK FRONT) -->
+            <button id="blast-trigger-btn" title="Spawn 2nd Star, Collide &amp; Supernova into Fire Star" class="px-2.5 sm:px-4 py-1.5 bg-ink-black text-white font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm flex items-center gap-1 hover:bg-neutral-900 hover:text-toxic-green btn-mechanical cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-fire-orange" id="blast-icon">local_fire_department</span>
+                <span id="blast-btn-text" class="hidden xs:inline sm:inline">COLLIDE &amp; BLAST</span>
+                <span class="inline xs:hidden sm:hidden">BLAST</span>
+            </button>
+
+            <!-- POST-BLAST RESET SIMULATION BUTTON (Prominent) -->
+            <button id="header-reset-btn" onclick="resetSimulation()" title="Reset &amp; Restore Pulsar Star" class="hidden px-2.5 sm:px-4 py-1.5 bg-toxic-green text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm flex items-center gap-1 hover:bg-hyper-violet hover:text-white btn-mechanical cursor-pointer">
+                <span class="material-symbols-outlined text-sm">restart_alt</span>
+                <span>RESET</span>
+            </button>
+
+            <!-- Audio Toggle -->
+            <button id="pulsar-audio-btn" title="Toggle Loud Cosmic Audio FX" class="px-2 sm:px-3 py-1.5 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm flex items-center gap-1 hover:bg-hyper-violet hover:text-white transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm" id="audio-icon">volume_up</span>
+                <span class="hidden md:inline" id="audio-text">SOUND: LOUD</span>
+            </button>
+
+            <!-- Focus Satellite View Button -->
+            <button id="focus-sat-btn" title="Focus Satellite Camera" class="px-2 sm:px-2.5 py-1.5 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm hidden sm:flex items-center gap-1 hover:bg-surface-container cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-hyper-violet">satellite_alt</span>
+                <span class="hidden lg:inline">SATELLITE</span>
+            </button>
+
+            <!-- 1-Click High-Res Snapshot -->
+            <button id="snapshot-btn" title="Download High-Res Snapshot" class="px-2 sm:px-3 py-1.5 bg-white text-ink-black font-label-sm text-xs font-bold border-2 border-ink-black hard-shadow-sm flex items-center gap-1 hover:bg-gray-100 btn-mechanical cursor-pointer">
+                <span class="material-symbols-outlined text-sm">photo_camera</span>
+                <span class="hidden sm:inline">SNAPSHOT</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 3D Canvas Viewport -->
+    <main class="w-full h-full relative z-10 flex-1 overflow-hidden">
+        <canvas id="particle-canvas" class="w-full h-full block"></canvas>
+
+        <!-- Informational Definition Banner (Top Center) -->
+        <div id="top-info-banner" class="absolute top-16 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border-2 border-ink-black px-4 py-2 hard-shadow-sm max-w-xl text-center pointer-events-none hidden md:block">
+            <div id="banner-sub" class="font-label-sm text-xs font-bold uppercase text-hyper-violet mb-0.5 flex items-center justify-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-toxic-green animate-ping"></span>
+                <span>Astrophysical Model // Binary Star Collision &amp; Plasma Rebirth</span>
+            </div>
+            <p id="banner-text" class="text-xs text-on-surface-variant font-label-sm leading-tight">
+                "A pulsar is a spinning, highly magnetized neutron star that emits regular beams of electromagnetic radiation from its magnetic poles."
+            </p>
+        </div>
+
+        <!-- Floating Left Telemetry Badge -->
+        <div id="telemetry-badge" class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 bg-white/90 backdrop-blur-md border-2 border-ink-black p-2.5 sm:p-3.5 font-label-sm text-[10px] sm:text-[11px] hard-shadow-sm max-w-[260px] sm:max-w-xs pointer-events-none">
+            <div class="flex items-center gap-2 mb-1">
+                <span id="pulse-dot" class="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-toxic-green animate-pulse"></span>
+                <span id="star-state-label" class="font-bold text-ink-black uppercase text-[10px] sm:text-xs truncate">PULSAR CORE // PSR J0737</span>
+            </div>
+            <div class="text-gray-600 space-y-0.5 text-[9px] sm:text-[10px]">
+                <div class="flex justify-between"><span>ENTITY:</span><span id="state-entity" class="font-bold text-toxic-green font-mono">PULSAR + RELAY</span></div>
+                <div class="flex justify-between"><span>CORE TEMP:</span><span id="state-temp" class="font-bold text-hyper-violet font-mono">1.0 × 10^6 K</span></div>
+                <div class="flex justify-between"><span>PARTICLES:</span><span id="state-particles" class="font-bold text-ink-black font-mono">32,000</span></div>
+            </div>
+        </div>
+
+        <!-- Floating Right Controls Panel -->
+        <div id="controls-badge" class="hidden sm:block absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 bg-white/90 backdrop-blur-md border-2 border-ink-black p-3 sm:p-4 font-label-sm text-xs hard-shadow-sm w-60 sm:w-72 space-y-2.5 sm:space-y-3">
+            <div class="flex justify-between items-center border-b border-gray-300 pb-2">
+                <span class="font-bold uppercase text-[11px]">Cosmic Controls</span>
+                <button onclick="resetSimulation()" class="px-2 py-0.5 border border-ink-black bg-ink-black text-white text-[9px] font-bold cursor-pointer hover:bg-hyper-violet">RELOAD STAR</button>
+            </div>
+
+            <!-- Spin Rate Slider -->
+            <div>
+                <div class="flex justify-between items-center text-[10px] font-bold mb-1">
+                    <span class="text-gray-600 uppercase">Core Rotation Velocity</span>
+                    <span id="speed-val" class="font-mono text-hyper-violet">2.5x</span>
+                </div>
+                <input id="slider-speed" type="range" min="5" max="50" value="25" class="w-full accent-hyper-violet cursor-pointer"/>
+            </div>
+
+            <!-- Satellite Orbit Radius Slider -->
+            <div>
+                <div class="flex justify-between items-center text-[10px] font-bold mb-1">
+                    <span class="text-gray-600 uppercase">Satellite Orbit Distance</span>
+                    <span id="orbit-val" class="font-mono text-toxic-green">48 AU</span>
+                </div>
+                <input id="slider-orbit" type="range" min="25" max="80" value="48" class="w-full accent-toxic-green cursor-pointer"/>
+            </div>
+
+            <!-- Color Palette Selector -->
+            <div>
+                <span class="text-gray-600 uppercase font-bold text-[10px] block mb-1.5">Radiation Spectrum</span>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="setSpectrum('#1a1a1a', '#8B5CF6')" class="h-6 border-2 border-ink-black bg-[#1a1a1a]" title="Obsidian & Violet"></button>
+                    <button onclick="setSpectrum('#8B5CF6', '#22C55E')" class="h-6 border-2 border-ink-black bg-[#8B5CF6]" title="Violet & Emerald"></button>
+                    <button onclick="setSpectrum('#00F0FF', '#8B5CF6')" class="h-6 border-2 border-ink-black bg-[#00F0FF]" title="Cyan & Hyper Violet"></button>
+                    <button onclick="setSpectrum('#FF4500', '#FFA500')" class="h-6 border-2 border-ink-black bg-[#FF4500]" title="Solar Fire & Gold"></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ========================================================
+        // 1. Loud High-Speed Cosmic Audio & Supernova Explosion Engine
+        // ========================================================
+        let audioCtx = null;
+        let isAudioOn = true;
+        let pulsarInterval = null;
+        let continuousDrone = null;
+        let continuousGain = null;
+        let fireRoarDrone = null;
+        let fireRoarGain = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function startContinuousWarpDrone() {
+            if (!isAudioOn) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx || continuousDrone) return;
+
+                continuousDrone = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                continuousGain = ctx.createGain();
+
+                continuousDrone.type = 'sawtooth';
+                continuousDrone.frequency.setValueAtTime(68, ctx.currentTime);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(320, ctx.currentTime);
+
+                continuousGain.gain.setValueAtTime(0.08, ctx.currentTime);
+
+                continuousDrone.connect(filter);
+                filter.connect(continuousGain);
+                continuousGain.connect(ctx.destination);
+
+                continuousDrone.start();
+            } catch(e) {}
+        }
+
+        function playLoudPulsarPulse() {
+            if (!isAudioOn) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                
+                const sub = ctx.createOscillator();
+                const subGain = ctx.createGain();
+                const subFilter = ctx.createBiquadFilter();
+
+                sub.type = 'triangle';
+                sub.frequency.setValueAtTime(140, now);
+                sub.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+
+                subFilter.type = 'lowpass';
+                subFilter.frequency.setValueAtTime(550, now);
+
+                subGain.gain.setValueAtTime(0.32, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                sub.connect(subFilter);
+                subFilter.connect(subGain);
+                subGain.connect(ctx.destination);
+
+                sub.start(now);
+                sub.stop(now + 0.14);
+
+                const beam = ctx.createOscillator();
+                const beamGain = ctx.createGain();
+                beam.type = 'sine';
+                beam.frequency.setValueAtTime(850, now);
+                beam.frequency.exponentialRampToValueAtTime(2200, now + 0.05);
+                beam.frequency.exponentialRampToValueAtTime(400, now + 0.09);
+
+                beamGain.gain.setValueAtTime(0.16, now);
+                beamGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                beam.connect(beamGain);
+                beamGain.connect(ctx.destination);
+
+                beam.start(now);
+                beam.stop(now + 0.09);
+            } catch(e) {}
+        }
+
+        // Cataclysmic Supernova Blast Sound (Sub-Drop + White Noise Detonation)
+        function playSupernovaBlastAudio() {
+            if (!isAudioOn) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                // 1. Massive Sub-Bass Blast Shockwave Drop
+                const bombOsc = ctx.createOscillator();
+                const bombGain = ctx.createGain();
+                bombOsc.type = 'sine';
+                bombOsc.frequency.setValueAtTime(280, now);
+                bombOsc.frequency.exponentialRampToValueAtTime(28, now + 1.8);
+
+                bombGain.gain.setValueAtTime(0.9, now);
+                bombGain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+
+                bombOsc.connect(bombGain);
+                bombGain.connect(ctx.destination);
+                bombOsc.start(now);
+                bombOsc.stop(now + 2.5);
+
+                // 2. Cosmic Explosion Crackle & Noise Burst
+                const bufferSize = ctx.sampleRate * 2.0;
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.4));
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1800, now);
+                filter.frequency.exponentialRampToValueAtTime(200, now + 2.0);
+
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.7, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+                noise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+
+                noise.start(now);
+            } catch(e) {}
+        }
+
+        // Searing Plasma Fire Sun Roar Drone
+        function startFireSunRoarAudio() {
+            if (!isAudioOn) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx || fireRoarDrone) return;
+
+                fireRoarDrone = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                fireRoarGain = ctx.createGain();
+
+                fireRoarDrone.type = 'triangle';
+                fireRoarDrone.frequency.setValueAtTime(110, ctx.currentTime);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(750, ctx.currentTime);
+                filter.Q.setValueAtTime(3.0, ctx.currentTime);
+
+                fireRoarGain.gain.setValueAtTime(0.001, ctx.currentTime);
+                fireRoarGain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 1.5);
+
+                fireRoarDrone.connect(filter);
+                filter.connect(fireRoarGain);
+                fireRoarGain.connect(ctx.destination);
+
+                fireRoarDrone.start();
+            } catch(e) {}
+        }
+
+        function startPulsarAudioLoop() {
+            if (pulsarInterval) clearInterval(pulsarInterval);
+            startContinuousWarpDrone();
+            pulsarInterval = setInterval(() => {
+                if (isAudioOn && currentSimState === 'pulsar') playLoudPulsarPulse();
+            }, 180);
+        }
+
+        function stopPulsarAudio() {
+            if (pulsarInterval) clearInterval(pulsarInterval);
+            if (continuousGain) {
+                continuousGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+                setTimeout(() => {
+                    if (continuousDrone) { continuousDrone.stop(); continuousDrone = null; }
+                }, 200);
+            }
+        }
+
+        const audioToggleBtn = document.getElementById('pulsar-audio-btn');
+        const audioIcon = document.getElementById('audio-icon');
+        const audioText = document.getElementById('audio-text');
+
+        if (audioToggleBtn) {
+            audioToggleBtn.addEventListener('click', () => {
+                isAudioOn = !isAudioOn;
+                audioIcon.textContent = isAudioOn ? 'volume_up' : 'volume_off';
+                audioText.textContent = isAudioOn ? 'SOUND: LOUD' : 'SOUND: OFF';
+                if (isAudioOn) {
+                    getAudioContext();
+                    if (currentSimState === 'pulsar') startPulsarAudioLoop();
+                    else if (currentSimState === 'fire') startFireSunRoarAudio();
+                } else {
+                    stopPulsarAudio();
+                    if (fireRoarDrone) { fireRoarDrone.stop(); fireRoarDrone = null; }
+                }
+            });
+        }
+
+        // ========================================================
+        // 2. 3D Three.js Simulation State Engine (Pulsar -> 2 Star Collision -> Supernova -> Fire Star)
+        // ========================================================
+        const canvas = document.getElementById('particle-canvas');
+        let scene, camera, renderer, controls;
+        let pulsarGroup, coreMesh, coronaMesh, diskPoints, northJetPoints, southJetPoints, waveRings;
+        let satelliteMesh, satellitePivot;
+        
+        // Binary Star 2nd entity
+        let secondStarGroup, secondCoreMesh, secondCoronaMesh;
+        
+        // Supernova Blast Particles
+        let blastParticles, blastVelocities, isBlasting = false;
+        
+        // Black Dust Cloud
+        let blackDustParticles;
+
+        // Fire Star Group
+        let fireStarGroup, fireCoreMesh, solarFlaresGroup, fireProminencePoints;
+
+        let spinSpeed = 0.045;
+        let jetHeight = 90;
+        let satOrbitRadius = 48;
+        let currentSimState = 'pulsar'; // 'pulsar' | 'colliding' | 'exploding' | 'fire'
+        let collisionProgress = 0;
+
+        const DISK_COUNT = 18000;
+        const JET_COUNT = 7000;
+        const BLAST_COUNT = 12000;
+        const DUST_COUNT = 8000;
+        const FIRE_PROMINENCE_COUNT = 14000;
+
+        function initPulsarWorld() {
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 3000);
+            camera.position.set(0, 40, 110);
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // OrbitControls
+            if (typeof THREE.OrbitControls !== 'undefined') {
+                controls = new THREE.OrbitControls(camera, canvas);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                controls.maxDistance = 450;
+                controls.minDistance = 15;
+            }
+
+            // 1. Pulsar Group
+            pulsarGroup = new THREE.Group();
+            scene.add(pulsarGroup);
+
+            // Core
+            const coreGeo = new THREE.SphereGeometry(3.6, 32, 32);
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            pulsarGroup.add(coreMesh);
+
+            // Corona
+            const coronaGeo = new THREE.IcosahedronGeometry(4.4, 2);
+            const coronaMat = new THREE.MeshBasicMaterial({ color: 0x8B5CF6, wireframe: true, transparent: true, opacity: 0.85 });
+            coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
+            pulsarGroup.add(coronaMesh);
+
+            // Accretion Disk
+            const diskGeo = new THREE.BufferGeometry();
+            const diskPos = new Float32Array(DISK_COUNT * 3);
+            for (let i = 0; i < DISK_COUNT; i++) {
+                const i3 = i * 3;
+                const r = 5.0 + Math.pow(Math.random(), 1.4) * 52;
+                const theta = Math.random() * Math.PI * 2;
+                const spiral = r * 0.18;
+                const spreadY = (Math.random() - 0.5) * (4.2 / (r * 0.07 + 1));
+
+                diskPos[i3] = Math.cos(theta + spiral) * r;
+                diskPos[i3 + 1] = spreadY;
+                diskPos[i3 + 2] = Math.sin(theta + spiral) * r;
+            }
+            diskGeo.setAttribute('position', new THREE.BufferAttribute(diskPos, 3));
+            const diskMat = new THREE.PointsMaterial({ color: 0x111111, size: 0.8, transparent: true, opacity: 0.9 });
+            diskPoints = new THREE.Points(diskGeo, diskMat);
+            pulsarGroup.add(diskPoints);
+
+            // Polar Jets
+            northJetPoints = createJetParticles(1, 0x8B5CF6);
+            southJetPoints = createJetParticles(-1, 0x8B5CF6);
+            pulsarGroup.add(northJetPoints);
+            pulsarGroup.add(southJetPoints);
+
+            // Radiation Rings
+            waveRings = [];
+            for (let i = 0; i < 5; i++) {
+                const ringGeo = new THREE.RingGeometry(6 + i * 12, 6.5 + i * 12, 64);
+                const ringMat = new THREE.MeshBasicMaterial({ color: 0x22C55E, side: THREE.DoubleSide, transparent: true, opacity: 0.4 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                pulsarGroup.add(ring);
+                waveRings.push(ring);
+            }
+            pulsarGroup.rotation.z = Math.PI / 7;
+
+            // 2. Second Binary Star (Hidden initially)
+            secondStarGroup = new THREE.Group();
+            const secondCoreGeo = new THREE.SphereGeometry(3.2, 32, 32);
+            const secondCoreMat = new THREE.MeshBasicMaterial({ color: 0x00F0FF });
+            secondCoreMesh = new THREE.Mesh(secondCoreGeo, secondCoreMat);
+            secondStarGroup.add(secondCoreMesh);
+
+            const secondCoronaGeo = new THREE.IcosahedronGeometry(4.0, 2);
+            const secondCoronaMat = new THREE.MeshBasicMaterial({ color: 0x00F0FF, wireframe: true, transparent: true, opacity: 0.85 });
+            secondCoronaMesh = new THREE.Mesh(secondCoronaGeo, secondCoronaMat);
+            secondStarGroup.add(secondCoronaMesh);
+
+            secondStarGroup.visible = false;
+            scene.add(secondStarGroup);
+
+            // 3. Supernova Blast Particle System
+            const blastGeo = new THREE.BufferGeometry();
+            const blastPos = new Float32Array(BLAST_COUNT * 3);
+            blastVelocities = new Float32Array(BLAST_COUNT * 3);
+            for (let i = 0; i < BLAST_COUNT; i++) {
+                const i3 = i * 3;
+                blastPos[i3] = 0;
+                blastPos[i3 + 1] = 0;
+                blastPos[i3 + 2] = 0;
+
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random() * 2 - 1);
+                const speed = 1.2 + Math.random() * 3.5;
+
+                blastVelocities[i3] = Math.sin(phi) * Math.cos(theta) * speed;
+                blastVelocities[i3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
+                blastVelocities[i3 + 2] = Math.cos(phi) * speed;
+            }
+            blastGeo.setAttribute('position', new THREE.BufferAttribute(blastPos, 3));
+            const blastMat = new THREE.PointsMaterial({ color: 0xFF4500, size: 1.4, transparent: true, opacity: 0.95 });
+            blastParticles = new THREE.Points(blastGeo, blastMat);
+            blastParticles.visible = false;
+            scene.add(blastParticles);
+
+            // 4. Black Cosmic Dust Cloud
+            const dustGeo = new THREE.BufferGeometry();
+            const dustPos = new Float32Array(DUST_COUNT * 3);
+            for (let i = 0; i < DUST_COUNT; i++) {
+                const i3 = i * 3;
+                const r = 8 + Math.random() * 65;
+                const u = Math.random() * Math.PI * 2;
+                const v = Math.acos(Math.random() * 2 - 1);
+                dustPos[i3] = r * Math.sin(v) * Math.cos(u);
+                dustPos[i3 + 1] = (r * 0.4) * Math.sin(v) * Math.sin(u);
+                dustPos[i3 + 2] = r * Math.cos(v);
+            }
+            dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+            const dustMat = new THREE.PointsMaterial({ color: 0x050505, size: 1.8, transparent: true, opacity: 0.75 });
+            blackDustParticles = new THREE.Points(dustGeo, dustMat);
+            blackDustParticles.visible = false;
+            scene.add(blackDustParticles);
+
+            // 5. Fire Star / Plasma Sun System
+            fireStarGroup = new THREE.Group();
+            
+            // Molten Plasma Core
+            const fireCoreGeo = new THREE.SphereGeometry(6.5, 32, 32);
+            const fireCoreMat = new THREE.MeshBasicMaterial({ color: 0xFF4500 });
+            fireCoreMesh = new THREE.Mesh(fireCoreGeo, fireCoreMat);
+            fireStarGroup.add(fireCoreMesh);
+
+            // Golden Corona Outer Layer
+            const solarGlowGeo = new THREE.SphereGeometry(7.6, 32, 32);
+            const solarGlowMat = new THREE.MeshBasicMaterial({ color: 0xFFA500, transparent: true, opacity: 0.55 });
+            const solarGlowMesh = new THREE.Mesh(solarGlowGeo, solarGlowMat);
+            fireStarGroup.add(solarGlowMesh);
+
+            // Eruptive Solar Prominences & Flares Particles
+            const promGeo = new THREE.BufferGeometry();
+            const promPos = new Float32Array(FIRE_PROMINENCE_COUNT * 3);
+            for (let i = 0; i < FIRE_PROMINENCE_COUNT; i++) {
+                const i3 = i * 3;
+                const r = 7.0 + Math.random() * 24;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random() * 2 - 1);
+
+                promPos[i3] = r * Math.sin(phi) * Math.cos(theta);
+                promPos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                promPos[i3 + 2] = r * Math.cos(phi);
+            }
+            promGeo.setAttribute('position', new THREE.BufferAttribute(promPos, 3));
+            const promMat = new THREE.PointsMaterial({ color: 0xFFCC00, size: 1.1, transparent: true, opacity: 0.9 });
+            fireProminencePoints = new THREE.Points(promGeo, promMat);
+            fireStarGroup.add(fireProminencePoints);
+
+            fireStarGroup.visible = false;
+            scene.add(fireStarGroup);
+
+            // 6. AERRIK STUDIO Satellite Station
+            satellitePivot = new THREE.Group();
+            scene.add(satellitePivot);
+
+            satelliteMesh = new THREE.Group();
+            const satBodyGeo = new THREE.CylinderGeometry(0.8, 0.8, 2.2, 8);
+            const satBodyMat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.9, roughness: 0.2 });
+            const satBody = new THREE.Mesh(satBodyGeo, satBodyMat);
+            satBody.rotation.z = Math.PI / 2;
+            satelliteMesh.add(satBody);
+
+            const panelGeo = new THREE.BoxGeometry(3.5, 0.05, 1.2);
+            const panelMat = new THREE.MeshBasicMaterial({ color: 0x8B5CF6 });
+            const leftPanel = new THREE.Mesh(panelGeo, panelMat);
+            leftPanel.position.set(-2.4, 0, 0);
+            satelliteMesh.add(leftPanel);
+            const rightPanel = new THREE.Mesh(panelGeo, panelMat);
+            rightPanel.position.set(2.4, 0, 0);
+            satelliteMesh.add(rightPanel);
+
+            const dishGeo = new THREE.ConeGeometry(0.9, 0.5, 16, 1, true);
+            const dishMat = new THREE.MeshBasicMaterial({ color: 0x22C55E, wireframe: true });
+            const dish = new THREE.Mesh(dishGeo, dishMat);
+            dish.position.set(0, 1.2, 0);
+            satelliteMesh.add(dish);
+
+            satelliteMesh.position.set(satOrbitRadius, 0, 0);
+            satellitePivot.add(satelliteMesh);
+
+            // Ambient & Directional Lighting
+            const ambient = new THREE.AmbientLight(0xffffff, 1.2);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            dirLight.position.set(20, 30, 20);
+            scene.add(dirLight);
+
+            function onResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+            window.addEventListener('resize', onResize);
+
+            // Animation Loop
+            let clock = new THREE.Clock();
+            const satHudTag = document.getElementById('sat-hud-tag');
+            const satScreenPos = new THREE.Vector3();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const delta = clock.getDelta();
+                const t = clock.getElapsedTime();
+
+                if (currentSimState === 'pulsar') {
+                    pulsarGroup.rotation.y += spinSpeed;
+                    animateJet(northJetPoints, 1, t);
+                    animateJet(southJetPoints, -1, t);
+
+                    waveRings.forEach((ring, idx) => {
+                        const scale = ((t * 1.6 + idx * 0.2) % 1.0);
+                        ring.scale.set(scale * 3.0 + 0.2, scale * 3.0 + 0.2, 1);
+                        ring.material.opacity = (1.0 - scale) * 0.55;
+                    });
+                    coronaMesh.rotation.x += 0.02;
+                } 
+                else if (currentSimState === 'colliding') {
+                    // Binary Gravitational Death Spiral
+                    collisionProgress += delta * 0.55; // Spiral into center over ~3s
+                    const spiralRadius = Math.max(0, 38 * (1 - collisionProgress));
+                    const spiralAngle = collisionProgress * 14;
+
+                    pulsarGroup.position.set(Math.cos(spiralAngle) * spiralRadius, 0, Math.sin(spiralAngle) * spiralRadius);
+                    secondStarGroup.position.set(Math.cos(spiralAngle + Math.PI) * spiralRadius, 0, Math.sin(spiralAngle + Math.PI) * spiralRadius);
+
+                    pulsarGroup.rotation.y += 0.15;
+                    secondStarGroup.rotation.y += 0.15;
+
+                    if (collisionProgress >= 1.0) {
+                        triggerSupernovaDetonation();
+                    }
+                } 
+                else if (currentSimState === 'exploding') {
+                    // Expand Blast Shockwave Particles
+                    const bPos = blastParticles.geometry.attributes.position.array;
+                    for (let i = 0; i < BLAST_COUNT * 3; i += 3) {
+                        bPos[i] += blastVelocities[i] * 1.2;
+                        bPos[i + 1] += blastVelocities[i + 1] * 1.2;
+                        bPos[i + 2] += blastVelocities[i + 2] * 1.2;
+                    }
+                    blastParticles.geometry.attributes.position.needsUpdate = true;
+                    blastParticles.material.opacity = Math.max(0, blastParticles.material.opacity - 0.008);
+                } 
+                else if (currentSimState === 'fire') {
+                    // Fire Star Plasma Turbulence
+                    fireStarGroup.rotation.y += 0.02;
+                    fireStarGroup.rotation.z = Math.sin(t * 0.4) * 0.1;
+
+                    // Solar flare breathing
+                    const pulse = 1.0 + Math.sin(t * 3.5) * 0.06;
+                    fireCoreMesh.scale.set(pulse, pulse, pulse);
+
+                    // Swirl Black Cosmic Dust
+                    if (blackDustParticles) {
+                        blackDustParticles.rotation.y += 0.003;
+                        blackDustParticles.rotation.x += 0.001;
+                    }
+
+                    // Solar Prominences dynamic motion
+                    const pPos = fireProminencePoints.geometry.attributes.position.array;
+                    for (let i = 0; i < FIRE_PROMINENCE_COUNT * 3; i += 3) {
+                        pPos[i] += Math.sin(t * 4 + i) * 0.05;
+                        pPos[i + 1] += Math.cos(t * 4 + i) * 0.05;
+                    }
+                    fireProminencePoints.geometry.attributes.position.needsUpdate = true;
+                }
+
+                // Satellite Orbit
+                satellitePivot.rotation.y += 0.008;
+                satellitePivot.rotation.x = Math.sin(t * 0.5) * 0.15;
+                satelliteMesh.rotation.y += 0.015;
+
+                // Update Satellite Screen Pin
+                if (satHudTag && camera) {
+                    satelliteMesh.getWorldPosition(satScreenPos);
+                    satScreenPos.project(camera);
+
+                    if (satScreenPos.z < 1) {
+                        const x = (satScreenPos.x * 0.5 + 0.5) * window.innerWidth;
+                        const y = (-(satScreenPos.y * 0.5) + 0.5) * window.innerHeight;
+                        satHudTag.style.left = `${x}px`;
+                        satHudTag.style.top = `${y - 12}px`;
+                        satHudTag.classList.remove('hidden');
+                    } else {
+                        satHudTag.classList.add('hidden');
+                    }
+                }
+
+                if (controls) controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+            startPulsarAudioLoop();
+        }
+
+        function createJetParticles(direction, colorHex) {
+            const geo = new THREE.BufferGeometry();
+            const pos = new Float32Array(JET_COUNT * 3);
+            for (let i = 0; i < JET_COUNT; i++) {
+                const i3 = i * 3;
+                const h = Math.random() * jetHeight;
+                const spread = (h / jetHeight) * 3.8;
+                const angle = Math.random() * Math.PI * 2;
+
+                pos[i3] = Math.cos(angle) * spread;
+                pos[i3 + 1] = direction * (h + 3.5);
+                pos[i3 + 2] = Math.sin(angle) * spread;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({
+                color: colorHex,
+                size: 0.95,
+                transparent: true,
+                opacity: 0.9
+            });
+            return new THREE.Points(geo, mat);
+        }
+
+        function animateJet(jet, direction, t) {
+            const pos = jet.geometry.attributes.position.array;
+            for (let i = 0; i < JET_COUNT; i++) {
+                const i3 = i * 3;
+                let y = pos[i3 + 1];
+                if (direction > 0) {
+                    y += 2.4;
+                    if (y > jetHeight + 3.5) y = 3.5;
+                } else {
+                    y -= 2.4;
+                    if (y < -(jetHeight + 3.5)) y = -3.5;
+                }
+                pos[i3 + 1] = y;
+            }
+            jet.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // ========================================================
+        // 3. Trigger 2-Star Collision & Supernova Transformation
+        // ========================================================
+        function triggerStarCollision() {
+            if (currentSimState !== 'pulsar') return;
+            currentSimState = 'colliding';
+            collisionProgress = 0;
+
+            // Show 2nd Binary Star in orbit
+            secondStarGroup.visible = true;
+            secondStarGroup.position.set(-38, 0, 0);
+
+            // Update UI status
+            const statusBadge = document.getElementById('header-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = 'BINARY SPIRAL // COLLISION IMMINENT';
+                statusBadge.className = 'hidden md:inline-block px-2.5 py-0.5 bg-error text-white font-label-sm text-[10px] font-bold border border-ink-black uppercase animate-pulse';
+            }
+
+            const stateEntity = document.getElementById('state-entity');
+            if (stateEntity) stateEntity.textContent = 'BINARY MERGER IN PROGRESS';
+
+            const starLabel = document.getElementById('star-state-label');
+            if (starLabel) starLabel.textContent = 'BINARY CORE SPIRAL';
+
+            const blastBtnText = document.getElementById('blast-btn-text');
+            if (blastBtnText) blastBtnText.textContent = 'COLLIDING...';
+        }
+
+        function triggerSupernovaDetonation() {
+            currentSimState = 'exploding';
+            
+            // Hide the 2 merged stars
+            pulsarGroup.visible = false;
+            secondStarGroup.visible = false;
+
+            // Flash Screen
+            const flash = document.getElementById('blast-flash');
+            if (flash) {
+                flash.style.opacity = '1';
+                setTimeout(() => { flash.style.opacity = '0'; }, 300);
+            }
+
+            // Play loud blast sound
+            stopPulsarAudio();
+            playSupernovaBlastAudio();
+
+            // Spawn Blast particles from (0,0,0)
+            blastParticles.visible = true;
+            blastParticles.material.opacity = 1.0;
+            const bPos = blastParticles.geometry.attributes.position.array;
+            for (let i = 0; i < BLAST_COUNT * 3; i++) {
+                bPos[i] = 0;
+            }
+            blastParticles.geometry.attributes.position.needsUpdate = true;
+
+            // After blast, reveal Black Dust and ignite the FIRE STAR!
+            setTimeout(() => {
+                igniteFireStar();
+            }, 1400);
+        }
+
+        function igniteFireStar() {
+            currentSimState = 'fire';
+            document.body.classList.add('fire-mode');
+
+            // Show Black Dust and Fire Star
+            blackDustParticles.visible = true;
+            fireStarGroup.visible = true;
+
+            startFireSunRoarAudio();
+
+            // Update HUD Badges to Solar Fire Star
+            const statusBadge = document.getElementById('header-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = 'HYPER-GIANT FIRE STAR // IGNITED';
+                statusBadge.className = 'hidden md:inline-block px-2.5 py-0.5 bg-fire-orange text-white font-label-sm text-[10px] font-bold border border-ink-black uppercase';
+            }
+
+            const starLabel = document.getElementById('star-state-label');
+            if (starLabel) starLabel.textContent = 'SOLAR FIRE STAR // ACTIVE';
+
+            const stateEntity = document.getElementById('state-entity');
+            if (stateEntity) {
+                stateEntity.textContent = 'MOLTEN FIRE STAR + BLACK DUST';
+                stateEntity.className = 'font-bold text-fire-orange font-mono';
+            }
+
+            const stateTemp = document.getElementById('state-temp');
+            if (stateTemp) {
+                stateTemp.textContent = '1.5 × 10^7 K (SOLAR PLASMA)';
+                stateTemp.className = 'font-bold text-solar-gold font-mono';
+            }
+
+            const hz = document.getElementById('spin-hz');
+            if (hz) hz.textContent = 'SOLAR PLASMA FLARES ACTIVE';
+
+            const dot = document.getElementById('pulse-dot');
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-fire-orange animate-ping';
+
+            const bannerSub = document.getElementById('banner-sub');
+            if (bannerSub) {
+                bannerSub.innerHTML = `<span class="w-2 h-2 rounded-full bg-fire-orange animate-ping"></span><span>Rebirth // Relativistic Black Dust &amp; Solar Plasma Core</span>`;
+            }
+
+            const bannerText = document.getElementById('banner-text');
+            if (bannerText) {
+                bannerText.textContent = '"Following the binary collision, catastrophic gravitational blast forged the cosmic black dust and ignited the central Fire Star."';
+            }
+
+            const blastBtnText = document.getElementById('blast-btn-text');
+            if (blastBtnText) blastBtnText.textContent = '🔥 FIRE STAR IGNITED';
+
+            // Reveal Header Reset Button prominently
+            const headerResetBtn = document.getElementById('header-reset-btn');
+            if (headerResetBtn) {
+                headerResetBtn.classList.remove('hidden');
+                headerResetBtn.classList.add('animate-bounce');
+            }
+        }
+
+        function resetSimulation() {
+            currentSimState = 'pulsar';
+            document.body.classList.remove('fire-mode');
+
+            pulsarGroup.visible = true;
+            pulsarGroup.position.set(0, 0, 0);
+            secondStarGroup.visible = false;
+            secondStarGroup.position.set(0, 0, 0);
+            blastParticles.visible = false;
+            blackDustParticles.visible = false;
+            fireStarGroup.visible = false;
+
+            // Hide Header Reset Button
+            const headerResetBtn = document.getElementById('header-reset-btn');
+            if (headerResetBtn) {
+                headerResetBtn.classList.add('hidden');
+                headerResetBtn.classList.remove('animate-bounce');
+            }
+
+            if (fireRoarDrone) { fireRoarDrone.stop(); fireRoarDrone = null; }
+            startPulsarAudioLoop();
+
+            const statusBadge = document.getElementById('header-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = 'PULSAR NEUTRON STAR // READY';
+                statusBadge.className = 'hidden md:inline-block px-2.5 py-0.5 bg-hyper-violet text-white font-label-sm text-[10px] font-bold border border-ink-black uppercase';
+            }
+
+            const starLabel = document.getElementById('star-state-label');
+            if (starLabel) starLabel.textContent = 'PULSAR CORE // PSR J0737';
+
+            const stateEntity = document.getElementById('state-entity');
+            if (stateEntity) {
+                stateEntity.textContent = 'PULSAR + AERRIK RELAY';
+                stateEntity.className = 'font-bold text-toxic-green font-mono';
+            }
+
+            const stateTemp = document.getElementById('state-temp');
+            if (stateTemp) {
+                stateTemp.textContent = '1.0 × 10^6 K';
+                stateTemp.className = 'font-bold text-hyper-violet font-mono';
+            }
+
+            const hz = document.getElementById('spin-hz');
+            if (hz) hz.textContent = '1,432 Hz // ULTRA-RELATIVISTIC';
+
+            const dot = document.getElementById('pulse-dot');
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-toxic-green animate-pulse';
+
+            const bannerSub = document.getElementById('banner-sub');
+            if (bannerSub) {
+                bannerSub.innerHTML = `<span class="w-2 h-2 rounded-full bg-toxic-green animate-ping"></span><span>Astrophysical Model // High-Speed Relativistic Radiation Beams</span>`;
+            }
+
+            const bannerText = document.getElementById('banner-text');
+            if (bannerText) {
+                bannerText.textContent = '"A pulsar is a spinning, highly magnetized neutron star that emits regular beams of electromagnetic radiation from its magnetic poles."';
+            }
+
+            const blastBtnText = document.getElementById('blast-btn-text');
+            if (blastBtnText) blastBtnText.textContent = 'COLLIDE & BLAST (FIRE STAR)';
+        }
+
+        const blastTriggerBtn = document.getElementById('blast-trigger-btn');
+        if (blastTriggerBtn) blastTriggerBtn.addEventListener('click', triggerStarCollision);
+
+        function setSpectrum(diskColor, jetColor) {
+            if (diskPoints) diskPoints.material.color.setStyle(diskColor);
+            if (northJetPoints) northJetPoints.material.color.setStyle(jetColor);
+            if (southJetPoints) southJetPoints.material.color.setStyle(jetColor);
+        }
+
+        // Focus Satellite Button
+        const focusSatBtn = document.getElementById('focus-sat-btn');
+        if (focusSatBtn) {
+            focusSatBtn.addEventListener('click', () => {
+                if (!satelliteMesh || !camera || !controls) return;
+                const targetPos = new THREE.Vector3();
+                satelliteMesh.getWorldPosition(targetPos);
+                camera.position.set(targetPos.x + 12, targetPos.y + 8, targetPos.z + 18);
+                controls.target.copy(targetPos);
+            });
+        }
+
+        // Sliders
+        const speedSlider = document.getElementById('slider-speed');
+        const speedVal = document.getElementById('speed-val');
+        if (speedSlider) {
+            speedSlider.addEventListener('input', (e) => {
+                const val = e.target.value / 10;
+                spinSpeed = 0.018 * val;
+                if (speedVal) speedVal.textContent = `${val.toFixed(1)}x`;
+            });
+        }
+
+        const orbitSlider = document.getElementById('slider-orbit');
+        const orbitVal = document.getElementById('orbit-val');
+        if (orbitSlider) {
+            orbitSlider.addEventListener('input', (e) => {
+                satOrbitRadius = parseInt(e.target.value);
+                if (satelliteMesh) satelliteMesh.position.x = satOrbitRadius;
+                if (orbitVal) orbitVal.textContent = `${satOrbitRadius} AU`;
+            });
+        }
+
+        // Snapshot PNG
+        const snapshotBtn = document.getElementById('snapshot-btn');
+        if (snapshotBtn) {
+            snapshotBtn.addEventListener('click', () => {
+                if (!renderer || !scene || !camera) return;
+                renderer.render(scene, camera);
+                const dataURL = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.download = `aerrik_pulsar_supernova_${Date.now()}.png`;
+                a.href = dataURL;
+                a.click();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initPulsarWorld);
+    </script>
+</body>
+</html>
